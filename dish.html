@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title id="pageTitle">美食详情 - 俄式美食探索</title>
+    <meta name="color-scheme" content="light dark">
+    <style>
+      :root {
+        --bg: #f7f8fb;
+        --card: #ffffff;
+        --text: #1a1a1a;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --brand: #2563eb;
+        --brand-2: #3b82f6;
+        --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg); color: var(--text); line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      /* Header */
+      .header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 0;
+      }
+      .header-inner {
+        max-width: 1200px; margin: 0 auto; padding: 0 20px;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .back-btn {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 16px; border: 1px solid var(--border);
+        border-radius: 8px; background: var(--card); color: var(--text);
+        text-decoration: none; transition: all 0.2s ease;
+        font-size: 14px; font-weight: 500;
+      }
+      .back-btn:hover {
+        background: var(--brand); color: #fff; border-color: var(--brand);
+        transform: translateY(-1px);
+      }
+      .logo { font-size: 20px; font-weight: 700; color: var(--brand); }
+
+      /* Hero Section */
+      .hero {
+        position: relative; min-height: 70vh; display: flex; align-items: center;
+        background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: ""; position: absolute; inset: 0;
+        background: url('') center/cover no-repeat;
+        opacity: 0.3;
+      }
+      .hero-content {
+        position: relative; z-index: 2; max-width: 1200px; margin: 0 auto;
+        padding: 120px 20px 80px; text-align: center; color: #fff;
+      }
+      .hero-title {
+        font-size: 48px; font-weight: 700; margin-bottom: 16px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+      .hero-original {
+        font-size: 24px; opacity: 0.9; margin-bottom: 16px;
+        font-style: italic;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      }
+      .hero-subtitle {
+        font-size: 20px; opacity: 0.9; margin-bottom: 32px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      }
+      .hero-stats {
+        display: flex; justify-content: center; gap: 32px; margin-top: 40px;
+        flex-wrap: wrap;
+      }
+      .stat-item {
+        text-align: center;
+      }
+      .stat-number {
+        font-size: 32px; font-weight: 700; display: block;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+      .stat-label {
+        font-size: 14px; opacity: 0.8; margin-top: 4px;
+      }
+
+      /* Content Sections */
+      .content {
+        max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      }
+      .section {
+        margin: 60px 0; padding: 40px 0;
+      }
+      .section-title {
+        font-size: 32px; font-weight: 700; margin-bottom: 16px;
+        text-align: center;
+      }
+      .section-subtitle {
+        font-size: 18px; color: var(--muted); text-align: center;
+        margin-bottom: 40px;
+      }
+
+      /* Dish Info */
+      .dish-info {
+        background: var(--card); border-radius: 16px; padding: 40px;
+        box-shadow: var(--shadow); margin-bottom: 40px;
+      }
+      .info-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+        align-items: center;
+      }
+      .info-text h3 {
+        font-size: 24px; margin-bottom: 16px; color: var(--brand);
+      }
+      .info-text p {
+        font-size: 16px; line-height: 1.8; color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .info-image {
+        border-radius: 12px; overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      }
+      .info-image img {
+        width: 100%; height: 400px; object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .info-image:hover img {
+        transform: scale(1.05);
+      }
+
+      /* Recipe Section */
+      .recipe-section {
+        background: var(--card); border-radius: 16px; padding: 40px;
+        box-shadow: var(--shadow); margin-bottom: 40px;
+      }
+      .recipe-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+      }
+      .ingredients {
+        background: #f8f9fa; border-radius: 12px; padding: 24px;
+      }
+      .ingredients h4 {
+        font-size: 20px; margin-bottom: 16px; color: var(--brand);
+      }
+      .ingredient-list {
+        list-style: none;
+      }
+      .ingredient-list li {
+        padding: 8px 0; border-bottom: 1px solid #e9ecef;
+        display: flex; justify-content: space-between;
+        align-items: center;
+      }
+      .ingredient-list li:last-child {
+        border-bottom: none;
+      }
+      .ingredient-name {
+        font-weight: 500;
+      }
+      .ingredient-amount {
+        color: var(--muted); font-size: 14px;
+      }
+      .steps {
+        padding: 24px;
+      }
+      .steps h4 {
+        font-size: 20px; margin-bottom: 16px; color: var(--brand);
+      }
+      .step-list {
+        list-style: none; counter-reset: step-counter;
+      }
+      .step-list li {
+        counter-increment: step-counter;
+        padding: 16px 0; border-bottom: 1px solid #e9ecef;
+        position: relative; padding-left: 40px;
+      }
+      .step-list li:last-child {
+        border-bottom: none;
+      }
+      .step-list li::before {
+        content: counter(step-counter);
+        position: absolute; left: 0; top: 16px;
+        width: 24px; height: 24px; background: var(--brand);
+        color: #fff; border-radius: 50%; display: flex;
+        align-items: center; justify-content: center; font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* Related Dishes */
+      .related-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px; margin-top: 32px;
+      }
+      .related-card {
+        background: var(--card); border-radius: 12px; overflow: hidden;
+        box-shadow: var(--shadow); transition: transform 0.3s ease;
+        cursor: pointer;
+      }
+      .related-card:hover {
+        transform: translateY(-4px);
+      }
+      .related-image {
+        height: 180px; overflow: hidden;
+      }
+      .related-image img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .related-card:hover .related-image img {
+        transform: scale(1.1);
+      }
+      .related-content {
+        padding: 20px;
+      }
+      .related-title {
+        font-size: 18px; font-weight: 600; margin-bottom: 8px;
+      }
+      .related-original {
+        font-size: 14px; color: var(--brand); margin-bottom: 8px;
+        font-style: italic;
+      }
+      .related-desc {
+        font-size: 14px; color: var(--muted); line-height: 1.6;
+      }
+
+      /* Mobile Responsive */
+      @media (max-width: 768px) {
+        .hero-title { font-size: 36px; }
+        .hero-original { font-size: 20px; }
+        .hero-subtitle { font-size: 18px; }
+        .hero-stats { gap: 20px; }
+        .stat-number { font-size: 24px; }
+        .info-grid, .recipe-grid { grid-template-columns: 1fr; gap: 24px; }
+        .dish-info, .recipe-section { padding: 24px; }
+        .section { margin: 40px 0; padding: 20px 0; }
+        .section-title { font-size: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <a href="index.html" class="back-btn">
+          ← 返回首页
+        </a>
+        <div class="logo">РК</div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="heroSection">
+      <div class="hero-content">
+        <h1 class="hero-title" id="dishTitle">美食名称</h1>
+        <p class="hero-original" id="dishOriginal">俄文名称</p>
+        <p class="hero-subtitle" id="dishSubtitle">美食简介</p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number" id="cookTime">0</span>
+            <span class="stat-label">分钟制作时间</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="difficulty">0</span>
+            <span class="stat-label">制作难度</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="servings">0</span>
+            <span class="stat-label">人份</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- Dish Information -->
+      <section class="section">
+        <div class="dish-info">
+          <div class="info-grid">
+            <div class="info-text">
+              <h3>美食介绍</h3>
+              <p id="dishDescription">美食详细介绍...</p>
+              <p id="dishHistory">历史背景和文化意义...</p>
+            </div>
+            <div class="info-image">
+              <img id="dishMainImage" src="" alt="美食主图">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recipe Section -->
+      <section class="section">
+        <h2 class="section-title">制作方法</h2>
+        <p class="section-subtitle">学习制作这道传统俄式美食</p>
+        <div class="recipe-section">
+          <div class="recipe-grid">
+            <div class="ingredients">
+              <h4>所需食材</h4>
+              <ul class="ingredient-list" id="ingredientList">
+                <!-- 动态生成食材列表 -->
+              </ul>
+            </div>
+            <div class="steps">
+              <h4>制作步骤</h4>
+              <ol class="step-list" id="stepList">
+                <!-- 动态生成制作步骤 -->
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Related Dishes -->
+      <section class="section">
+        <h2 class="section-title">相关美食</h2>
+        <p class="section-subtitle">您可能也喜欢这些俄式美食</p>
+        <div class="related-grid" id="relatedGrid">
+          <!-- 动态生成相关美食卡片 -->
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // Dish data
+      const dishData = {
+        '红菜汤': {
+          title: '红菜汤',
+          original: 'Борщ',
+          subtitle: '俄罗斯的国汤，营养丰富的传统美味',
+          description: '红菜汤是俄罗斯最著名的汤品之一，以其鲜艳的红色和丰富的营养而闻名。这道汤用甜菜根、牛肉、土豆、胡萝卜等食材制作，是俄式家庭聚餐的必备菜品。',
+          history: '红菜汤起源于乌克兰，后来传入俄罗斯并成为国汤。每个家庭都有独特的配方，通常用牛肉或猪肉制作，配酸奶油和黑面包食用。',
+          cookTime: 45,
+          difficulty: 3,
+          servings: 6,
+          mainImage: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop',
+          heroImage: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop',
+          ingredients: [
+            { name: '甜菜根', amount: '500g' },
+            { name: '牛肉', amount: '300g' },
+            { name: '土豆', amount: '2个' },
+            { name: '胡萝卜', amount: '1根' },
+            { name: '洋葱', amount: '1个' },
+            { name: '卷心菜', amount: '200g' },
+            { name: '番茄', amount: '2个' },
+            { name: '酸奶油', amount: '适量' }
+          ],
+          steps: [
+            '将牛肉切块，用冷水煮开，撇去浮沫，小火炖煮1小时',
+            '甜菜根去皮切丝，用油炒制至软烂，加入番茄炒制',
+            '土豆、胡萝卜切块，洋葱切丝，卷心菜切丝',
+            '将蔬菜加入牛肉汤中，煮制20分钟',
+            '加入炒制的甜菜根，调味，再煮10分钟',
+            '盛入碗中，配酸奶油和黑面包食用'
+          ],
+          related: [
+            {
+              name: '俄式饺子',
+              original: 'Пельмени',
+              image: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop',
+              description: '传统主食，配酸奶油食用'
+            },
+            {
+              name: '蘑菇汤',
+              original: 'Грибной суп',
+              image: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop',
+              description: '清香可口的蘑菇汤品'
+            }
+          ]
+        },
+        '俄式饺子': {
+          title: '俄式饺子',
+          original: 'Пельмени',
+          subtitle: '俄罗斯传统主食，家庭聚餐的必备',
+          description: '俄式饺子是俄罗斯最受欢迎的传统主食之一，类似中国的饺子但更大。通常用牛肉、猪肉或羊肉做馅，配酸奶油食用，是俄式家庭聚餐的必备菜品。',
+          history: '俄式饺子起源于西伯利亚，最初是为了在寒冷的冬季保存肉类而发明的。现在已经成为俄罗斯全国性的传统美食。',
+          cookTime: 60,
+          difficulty: 4,
+          servings: 4,
+          mainImage: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop',
+          heroImage: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop',
+          ingredients: [
+            { name: '面粉', amount: '500g' },
+            { name: '牛肉馅', amount: '300g' },
+            { name: '猪肉馅', amount: '200g' },
+            { name: '洋葱', amount: '1个' },
+            { name: '鸡蛋', amount: '1个' },
+            { name: '盐', amount: '适量' },
+            { name: '黑胡椒', amount: '适量' },
+            { name: '酸奶油', amount: '适量' }
+          ],
+          steps: [
+            '制作面团：面粉加鸡蛋、盐和水，揉成光滑面团',
+            '制作馅料：牛肉馅和猪肉馅混合，加入切碎的洋葱',
+            '调味：加入盐、黑胡椒，搅拌均匀',
+            '擀皮：将面团擀成薄片，用圆形模具切出饺子皮',
+            '包饺子：在饺子皮中央放馅料，对折捏紧边缘',
+            '煮制：水开后下饺子，煮至浮起即可，配酸奶油食用'
+          ],
+          related: [
+            {
+              name: '红菜汤',
+              original: 'Борщ',
+              image: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop',
+              description: '俄罗斯国汤，营养丰富'
+            },
+            {
+              name: '俄式薄饼',
+              original: 'Блины',
+              image: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop',
+              description: '经典早餐，配果酱食用'
+            }
+          ]
+        }
+      };
+
+      // Get dish from URL parameter
+      function getDishFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get('dish') || '红菜汤';
+      }
+
+      // Load dish data
+      function loadDishData() {
+        const dishName = getDishFromURL();
+        const dish = dishData[dishName];
+        
+        if (!dish) {
+          console.error('Dish not found:', dishName);
+          return;
+        }
+
+        // Update page title
+        document.getElementById('pageTitle').textContent = `${dish.title} - 俄式美食探索`;
+        
+        // Update hero section
+        document.getElementById('dishTitle').textContent = dish.title;
+        document.getElementById('dishOriginal').textContent = dish.original;
+        document.getElementById('dishSubtitle').textContent = dish.subtitle;
+        document.getElementById('cookTime').textContent = dish.cookTime;
+        document.getElementById('difficulty').textContent = dish.difficulty;
+        document.getElementById('servings').textContent = dish.servings;
+        
+        // Update hero background
+        const heroSection = document.getElementById('heroSection');
+        heroSection.style.backgroundImage = `url('${dish.heroImage}')`;
+        
+        // Update dish info
+        document.getElementById('dishDescription').textContent = dish.description;
+        document.getElementById('dishHistory').textContent = dish.history;
+        document.getElementById('dishMainImage').src = dish.mainImage;
+        document.getElementById('dishMainImage').alt = dish.title;
+        
+        // Render ingredients
+        renderIngredients(dish.ingredients);
+        
+        // Render steps
+        renderSteps(dish.steps);
+        
+        // Render related dishes
+        renderRelatedDishes(dish.related);
+      }
+
+      // Render ingredients
+      function renderIngredients(ingredients) {
+        const list = document.getElementById('ingredientList');
+        list.innerHTML = '';
+        
+        ingredients.forEach(ingredient => {
+          const li = document.createElement('li');
+          li.innerHTML = `
+            <span class="ingredient-name">${ingredient.name}</span>
+            <span class="ingredient-amount">${ingredient.amount}</span>
+          `;
+          list.appendChild(li);
+        });
+      }
+
+      // Render steps
+      function renderSteps(steps) {
+        const list = document.getElementById('stepList');
+        list.innerHTML = '';
+        
+        steps.forEach(step => {
+          const li = document.createElement('li');
+          li.textContent = step;
+          list.appendChild(li);
+        });
+      }
+
+      // Render related dishes
+      function renderRelatedDishes(related) {
+        const grid = document.getElementById('relatedGrid');
+        grid.innerHTML = '';
+        
+        related.forEach(dish => {
+          const card = document.createElement('div');
+          card.className = 'related-card';
+          card.innerHTML = `
+            <div class="related-image">
+              <img src="${dish.image}" alt="${dish.name}">
+            </div>
+            <div class="related-content">
+              <h3 class="related-title">${dish.name}</h3>
+              <p class="related-original">${dish.original}</p>
+              <p class="related-desc">${dish.description}</p>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            window.location.href = `dish.html?dish=${encodeURIComponent(dish.name)}`;
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // Initialize page
+      document.addEventListener('DOMContentLoaded', loadDishData);
+    </script>
+  </body>
+</html>

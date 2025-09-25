@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #45b7d1;
+            --text: #2c3e50;
+            --bg: #ffffff;
+            --card: #ffffff;
+            --border: #e1e8ed;
+            --shadow: rgba(0,0,0,0.1);
+            --gray: #f8f9fa;
+            --light-gray: #e9ecef;
+        }
+
+        [data-theme="dark"] {
+            --text: #ecf0f1;
+            --bg: #2c3e50;
+            --card: #34495e;
+            --border: #4a5568;
+            --shadow: rgba(0,0,0,0.3);
+            --gray: #495057;
+            --light-gray: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            padding-bottom: 80px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--bg);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 4px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text);
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--light-gray);
+        }
+
+        .header-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Profile Section */
+        .profile-section {
+            background: var(--card);
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .username {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .user-id {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .ip-location {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .senior-details-btn {
+            background: var(--light-gray);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .edit-profile-btn {
+            background: var(--light-gray);
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .settings-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Bio Section */
+        .bio-section {
+            background: var(--card);
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .bio-text {
+            background: var(--gray);
+            border-radius: 8px;
+            padding: 12px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* Interactive Links */
+        .interactive-links {
+            background: var(--card);
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .link-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .link-item:hover {
+            background: var(--light-gray);
+        }
+
+        .link-icon {
+            font-size: 20px;
+        }
+
+        .link-text {
+            font-size: 12px;
+            color: var(--text);
+        }
+
+        /* Content Tabs */
+        .content-tabs {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            background: none;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Content */
+        .content {
+            background: var(--card);
+            min-height: 200px;
+        }
+
+        .post {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .post-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .post-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .user-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .post-content {
+            color: var(--text);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .post-image {
+            width: 100%;
+            max-width: 200px;
+            height: 120px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 24px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--light-gray);
+        }
+
+        .action-btn.liked {
+            color: var(--primary);
+        }
+
+        /* Empty Content */
+        .empty-content {
+            background: var(--card);
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            color: var(--light-gray);
+            margin-bottom: 16px;
+        }
+
+        .empty-text {
+            color: var(--light-gray);
+            font-size: 14px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+
+        .nav-item:hover {
+            background: var(--light-gray);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item .icon {
+            font-size: 18px;
+        }
+
+        .main-action {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: -8px 0;
+        }
+
+        /* Language Toggle */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .profile-section {
+                padding: 16px 12px;
+            }
+
+            .profile-info {
+                gap: 12px;
+            }
+
+            .avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+
+            .username {
+                font-size: 18px;
+            }
+
+            .user-stats {
+                gap: 16px;
+            }
+
+            .interactive-links {
+                padding: 12px;
+            }
+
+            .link-item {
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <span class="time">22:09</span>
+        <span class="notification">🔔</span>
+        <div class="status-icons">
+            <span>...</span>
+            <span>📶</span>
+            <span>🔋32</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <button class="icon-btn">☰</button>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn">⋯</button>
+            <button class="icon-btn">🎯</button>
+        </div>
+    </header>
+
+    <!-- Profile Section -->
+    <section class="profile-section">
+        <div class="profile-info">
+            <div class="avatar">🍽️</div>
+            <div class="user-details">
+                <div class="username" id="username">美食探索者</div>
+                <div class="user-id" id="linkId">Link号: 1273293825</div>
+                <div class="ip-location" id="ipLocation">IP属地: Moscow</div>
+            </div>
+            <button class="senior-details-btn" id="seniorDetailsBtn">🎓 前辈详情</button>
+        </div>
+        <div class="user-stats">
+            <div class="stat-item">
+                <span class="stat-number" id="followingCount">0</span>
+                <span class="stat-label" id="followingLabel">关注</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="followersCount">0</span>
+                <span class="stat-label" id="followersLabel">粉丝</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number" id="likesCount">0</span>
+                <span class="stat-label" id="likesLabel">获赞</span>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <button class="edit-profile-btn" id="editProfileBtn">编辑资料</button>
+            <button class="settings-btn" id="settingsBtn">⚙️</button>
+        </div>
+    </section>
+
+    <!-- Bio Section -->
+    <section class="bio-section">
+        <div class="bio-text" id="bioText">介绍一下自己吧~</div>
+    </section>
+
+    <!-- Interactive Links -->
+    <section class="interactive-links">
+        <div class="link-item" id="myLikesLink">
+            <span class="link-icon">👍</span>
+            <span class="link-text" id="myLikesText">我的点赞</span>
+        </div>
+        <div class="link-item" id="myCollectionsLink">
+            <span class="link-icon">⭐</span>
+            <span class="link-text" id="myCollectionsText">我的收藏</span>
+        </div>
+        <div class="link-item" id="browsingHistoryLink">
+            <span class="link-icon">🕒</span>
+            <span class="link-text" id="browsingHistoryText">浏览记录</span>
+        </div>
+    </section>
+
+    <!-- Content Tabs -->
+    <section class="content-tabs">
+        <button class="tab active" id="activityTab">动态</button>
+        <button class="tab" id="goodiesTab">干货</button>
+    </section>
+
+    <!-- Activity Content -->
+    <section class="content" id="activity-content">
+        <!-- Collected activity posts will be shown here -->
+    </section>
+
+    <!-- Goodies Content -->
+    <section class="content" id="goodies-content" style="display: none;">
+        <!-- Collected goodies posts will be shown here -->
+    </section>
+
+    <!-- Empty Content Area -->
+    <section class="empty-content" id="empty-content">
+        <div class="empty-icon">📦</div>
+        <p class="empty-text" id="emptyText">没有更多了</p>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            <span id="navHomeText">首页</span>
+        </div>
+        <div class="nav-item" id="nav-messages" onclick="window.location.href='messages.html'">
+            <span class="icon">💬</span>
+            <span id="navMessagesText">消息</span>
+        </div>
+        <div class="nav-item main-action">
+            <span>➕</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='favorites.html'">
+            <span class="icon">❤️</span>
+            <span id="navFavoritesText">收藏</span>
+        </div>
+        <div class="nav-item active" id="nav-profile-bottom">
+            <span class="icon">👤</span>
+            <span id="navProfileText">我的</span>
+        </div>
+    </nav>
+
+    <!-- Language Toggle -->
+    <button class="lang-toggle" id="langToggle">中/EN/РУ</button>
+
+    <script>
+        // Language state
+        let lang = localStorage.getItem('lang') || 'zh';
+
+        // Language translations
+        const translations = {
+            zh: {
+                title: '我的',
+                username: '美食探索者',
+                linkId: 'Link号: 1273293825',
+                ipLocation: 'IP属地: Moscow',
+                seniorDetails: '前辈详情',
+                following: '关注',
+                followers: '粉丝',
+                likes: '获赞',
+                editProfile: '编辑资料',
+                bio: '介绍一下自己吧~',
+                myLikes: '我的点赞',
+                myCollections: '我的收藏',
+                browsingHistory: '浏览记录',
+                activity: '动态',
+                goodies: '干货',
+                empty: '没有更多了',
+                home: '首页',
+                apply: '申请',
+                messages: '消息',
+                photoWall: '照片墙',
+                favorites: '收藏',
+                profile: '我的'
+            },
+            en: {
+                title: 'Profile',
+                username: 'Food Explorer',
+                linkId: 'Link ID: 1273293825',
+                ipLocation: 'IP Location: Moscow',
+                seniorDetails: 'Senior Details',
+                following: 'Following',
+                followers: 'Followers',
+                likes: 'Likes',
+                editProfile: 'Edit Profile',
+                bio: 'Introduce yourself~',
+                myLikes: 'My Likes',
+                myCollections: 'My Collections',
+                browsingHistory: 'Browsing History',
+                activity: 'Activity',
+                goodies: 'Goodies',
+                empty: 'No more',
+                home: 'Home',
+                apply: 'Apply',
+                messages: 'Messages',
+                photoWall: 'Photo Wall',
+                favorites: 'Favorites',
+                profile: 'Profile'
+            },
+            ru: {
+                title: 'Профиль',
+                username: 'Исследователь еды',
+                linkId: 'ID ссылки: 1273293825',
+                ipLocation: 'IP местоположение: Москва',
+                seniorDetails: 'Детали старшего',
+                following: 'Подписки',
+                followers: 'Подписчики',
+                likes: 'Лайки',
+                editProfile: 'Редактировать профиль',
+                bio: 'Представьтесь~',
+                myLikes: 'Мои лайки',
+                myCollections: 'Мои коллекции',
+                browsingHistory: 'История просмотров',
+                activity: 'Активность',
+                goodies: 'Полезное',
+                empty: 'Больше нет',
+                home: 'Главная',
+                apply: 'Подача',
+                messages: 'Сообщения',
+                photoWall: 'Фотостена',
+                favorites: 'Избранное',
+                profile: 'Профиль'
+            }
+        };
+
+        // Apply language
+        function applyLangProfile() {
+            const t = translations[lang];
+            document.title = t.title;
+            document.getElementById('username').textContent = t.username;
+            document.getElementById('linkId').textContent = t.linkId;
+            document.getElementById('ipLocation').textContent = t.ipLocation;
+            document.getElementById('seniorDetailsBtn').textContent = `🎓 ${t.seniorDetails}`;
+            document.getElementById('followingLabel').textContent = t.following;
+            document.getElementById('followersLabel').textContent = t.followers;
+            document.getElementById('likesLabel').textContent = t.likes;
+            document.getElementById('editProfileBtn').textContent = t.editProfile;
+            document.getElementById('bioText').textContent = t.bio;
+            document.getElementById('myLikesText').textContent = t.myLikes;
+            document.getElementById('myCollectionsText').textContent = t.myCollections;
+            document.getElementById('browsingHistoryText').textContent = t.browsingHistory;
+            document.getElementById('activityTab').textContent = t.activity;
+            document.getElementById('goodiesTab').textContent = t.goodies;
+            document.getElementById('emptyText').textContent = t.empty;
+            document.getElementById('navHomeText').textContent = t.home;
+            document.getElementById('navMessagesText').textContent = t.messages;
+            document.getElementById('navFavoritesText').textContent = t.favorites;
+            document.getElementById('navProfileText').textContent = t.profile;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Hide all content sections
+            document.getElementById('activity-content').style.display = 'none';
+            document.getElementById('goodies-content').style.display = 'none';
+            document.getElementById('empty-content').style.display = 'none';
+            
+            // Show selected content
+            if (tabName === 'activity') {
+                loadCollectedPosts('activity');
+            } else if (tabName === 'goodies') {
+                loadCollectedPosts('goodies');
+            }
+        }
+
+        // Handle action button clicks in profile
+        function handleProfileActionClick(e) {
+            e.preventDefault();
+            const btn = e.currentTarget;
+            const span = btn.querySelector('span:last-child');
+            const currentCount = parseInt(span.textContent);
+            const icon = btn.querySelector('span:first-child');
+            
+            if (icon.textContent === '👍') {
+                if (btn.classList.contains('liked')) {
+                    btn.classList.remove('liked');
+                    span.textContent = currentCount - 1;
+                } else {
+                    btn.classList.add('liked');
+                    span.textContent = currentCount + 1;
+                }
+            } else if (icon.textContent === '⭐') {
+                if (btn.classList.contains('starred')) {
+                    btn.classList.remove('starred');
+                    span.textContent = currentCount - 1;
+                } else {
+                    btn.classList.add('starred');
+                    span.textContent = currentCount + 1;
+                }
+            } else if (icon.textContent === '💬') {
+                alert('评论功能');
+            } else if (icon.textContent === '🔄') {
+                if (navigator.share) {
+                    navigator.share({
+                        title: '俄罗斯美食动态',
+                        text: '分享一个有趣的俄罗斯美食动态',
+                        url: window.location.href
+                    });
+                } else {
+                    navigator.clipboard.writeText(window.location.href).then(() => {
+                        alert('链接已复制到剪贴板！');
+                    });
+                }
+            }
+        }
+
+        // Load collected posts
+        function loadCollectedPosts(type) {
+            const content = document.getElementById(type + '-content');
+            const emptyContent = document.getElementById('empty-content');
+            
+            // Get collected posts from localStorage
+            const collectedPosts = JSON.parse(localStorage.getItem('collectedPosts') || '[]');
+            console.log('All collected posts:', collectedPosts);
+            const filteredPosts = collectedPosts.filter(post => post.type === type);
+            console.log(`Filtered posts for type "${type}":`, filteredPosts);
+            
+            if (filteredPosts.length === 0) {
+                content.style.display = 'none';
+                emptyContent.style.display = 'block';
+                console.log(`No posts found for type "${type}", showing empty state`);
+            } else {
+                content.style.display = 'block';
+                emptyContent.style.display = 'none';
+                console.log(`Found ${filteredPosts.length} posts for type "${type}", rendering...`);
+                renderCollectedPosts(content, filteredPosts);
+            }
+        }
+
+        // Render collected posts
+        function renderCollectedPosts(container, posts) {
+            container.innerHTML = '';
+            
+            posts.forEach(post => {
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div>
+                            <div class="post-title">${post.title}</div>
+                            <div class="post-meta">
+                                <div class="user-avatar">${post.avatar}</div>
+                                <span>${post.author}</span>
+                                <span>${post.time}</span>
+                                <span style="margin-left: auto;">${post.views}浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        ${post.content}
+                    </div>
+                    ${post.image ? `<div class="post-image">${post.image}</div>` : ''}
+                    <div class="post-actions">
+                        <button class="action-btn">
+                            <span>🔄</span>
+                            <span>${post.shares || 0}</span>
+                        </button>
+                        <button class="action-btn starred">
+                            <span>⭐</span>
+                            <span>${post.stars || 0}</span>
+                        </button>
+                        <button class="action-btn">
+                            <span>💬</span>
+                            <span>${post.comments || 0}</span>
+                        </button>
+                        <button class="action-btn ${post.liked ? 'liked' : ''}">
+                            <span>👍</span>
+                            <span>${post.likes || 0}</span>
+                        </button>
+                    </div>
+                `;
+                
+                // Add event listeners to action buttons
+                postElement.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.addEventListener('click', handleProfileActionClick);
+                });
+                
+                container.appendChild(postElement);
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Apply language
+            applyLangProfile();
+
+            // Load initial content
+            loadCollectedPosts('activity');
+
+            // Language toggle
+            document.getElementById('langToggle').addEventListener('click', () => {
+                lang = lang === 'zh' ? 'en' : lang === 'en' ? 'ru' : 'zh';
+                localStorage.setItem('lang', lang);
+                applyLangProfile();
+            });
+
+            // Tab switching
+            document.getElementById('activityTab').addEventListener('click', () => {
+                switchTab('activity');
+            });
+
+            document.getElementById('goodiesTab').addEventListener('click', () => {
+                switchTab('goodies');
+            });
+
+            // Interactive links
+            document.getElementById('myLikesLink').addEventListener('click', () => {
+                alert('我的点赞功能');
+            });
+
+            document.getElementById('myCollectionsLink').addEventListener('click', () => {
+                window.location.href = 'favorites.html';
+            });
+
+            document.getElementById('browsingHistoryLink').addEventListener('click', () => {
+                alert('浏览记录功能');
+            });
+
+            // Profile actions
+            document.getElementById('editProfileBtn').addEventListener('click', () => {
+                alert('编辑资料功能');
+            });
+
+            document.getElementById('settingsBtn').addEventListener('click', () => {
+                alert('设置功能');
+            });
+
+            document.getElementById('seniorDetailsBtn').addEventListener('click', () => {
+                alert('前辈详情功能');
+            });
+
+            // Navigation
+            document.getElementById('nav-apply').addEventListener('click', () => {
+                alert('申请功能');
+            });
+
+            document.getElementById('nav-messages').addEventListener('click', () => {
+                alert('消息功能');
+            });
+        });
+    </script>
+</body>
+</html>

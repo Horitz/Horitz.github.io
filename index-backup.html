@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>探索俄罗斯美食 · 交互原型首页</title>
+    <meta name="color-scheme" content="light dark">
+    <style>
+      :root {
+        --bg: #f7f8fb;
+        --card: #ffffff;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --brand: #2563eb;
+        --brand-2: #7c3aed;
+        --accent: #10b981;
+        --border: #e5e7eb;
+        --shadow: 0 10px 30px rgba(31,41,55,.08);
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --card: #0f172a;
+          --text: #e5e7eb;
+          --muted: #94a3b8;
+          --brand: #60a5fa;
+          --brand-2: #a78bfa;
+          --accent: #34d399;
+          --border: #1f2937;
+          --shadow: 0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Ubuntu, Cantarell, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* Layout */
+      .layout { max-width: 980px; padding: 24px; margin: 0 auto; }
+
+      /* Nav */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: saturate(1.2) blur(6px);
+        background: color-mix(in oklab, var(--bg) 80%, transparent);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-inner {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .logo {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        display: grid; place-items: center; color: #fff; font-weight: 700;
+        box-shadow: var(--shadow);
+      }
+      .brand { font-weight: 700; letter-spacing: .3px; }
+      .nav-spacer { flex: 1; }
+      .btn {
+        appearance: none; border: 0; cursor: pointer;
+        background: var(--text); color: #fff; padding: 10px 14px; border-radius: 12px;
+        display: inline-flex; align-items: center; gap: 8px; font-weight: 600;
+      }
+      .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+      .btn:active { transform: translateY(1px); }
+
+      /* Hero */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius);
+        background: linear-gradient(120deg, rgba(37,99,235,.12), rgba(124,58,237,.12));
+        box-shadow: var(--shadow);
+      }
+      .hero::before {
+        content: ""; position: absolute; inset: 0;
+        background: url('src/static/logo.png') center/cover no-repeat;
+        opacity: .12; transform: scale(1.2);
+      }
+      .hero-inner { position: relative; padding: 56px 38px; }
+      .title-xl { font-size: 42px; line-height: 1.15; margin: 0 0 8px; }
+      .subtitle { font-size: 18px; opacity: .85; margin: 0 0 24px; }
+      
+      /* Mobile hero section */
+      @media (max-width: 640px) {
+        .hero-inner { padding: 32px 20px; }
+        .title-xl { font-size: 28px; }
+        .subtitle { font-size: 16px; }
+      }
+
+      .searchbar { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 720px; }
+      .searchbar-inner { 
+        flex: 1; display: flex; align-items: center; padding: 8px 12px; 
+        border-radius: 16px; background: color-mix(in oklab, var(--card) 70%, transparent); 
+        box-shadow: 0 6px 20px rgba(0,0,0,.08); min-height: 80px;
+      }
+      .searchbar input {
+        width: 100%; padding: 20px 24px; border: 2px solid #e5e7eb; border-radius: 12px; 
+        outline: 0; background: #fff; color: var(--text); font-size: 16px; min-height: 56px;
+        -webkit-appearance: none; appearance: none; box-shadow: none;
+      }
+      .searchbar input:focus { border-color: var(--brand); }
+      .search-btn { background: var(--text); color:#fff; border-radius: 16px; padding: 12px 16px; }
+      
+      /* Mobile search bar */
+      @media (max-width: 640px) {
+        .searchbar { 
+          flex-direction: column; gap: 8px; max-width: 100%; 
+        }
+        .searchbar-inner { 
+          min-height: 60px; padding: 6px 10px; 
+        }
+        .searchbar input {
+          padding: 16px 20px; font-size: 14px; min-height: 48px;
+        }
+        .search-btn { 
+          width: 100%; padding: 14px 16px; font-size: 14px;
+        }
+      }
+      .chip-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      .chip { padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; cursor: pointer; }
+      .chip.active { background: var(--text); color: #fff; border-color: transparent; }
+      
+      /* Mobile chips */
+      @media (max-width: 640px) {
+        .chip-row { gap: 6px; }
+        .chip { padding: 8px 12px; font-size: 13px; }
+      }
+
+      /* Tabs & sections */
+      .tabs { display: flex; gap: 8px; margin-top: 24px; }
+      .tab { 
+        padding: 12px 20px; border-radius: 999px; border: 1px solid var(--border); 
+        cursor: pointer; user-select: none; background: var(--card); color: var(--text);
+        transition: all 0.2s ease; font-weight: 500;
+      }
+      .tab:hover { background: color-mix(in oklab, var(--card) 80%, var(--brand)); }
+      .tab.active { 
+        background: linear-gradient(135deg, var(--brand), var(--brand-2)); 
+        color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(37,99,235,.3);
+      }
+      
+      /* Mobile tabs */
+      @media (max-width: 640px) {
+        .tabs { 
+          flex-direction: column; gap: 6px; margin-top: 16px; 
+        }
+        .tab { 
+          padding: 14px 16px; font-size: 15px; text-align: center;
+        }
+      }
+
+      .section { margin-top: 24px; position: relative; }
+      .section h3 { margin: 0 0 14px; font-size: 22px; }
+      .section .lead { margin: 6px 0 18px; color: var(--muted); }
+      .center { text-align: center; }
+      
+      /* Mobile sections */
+      @media (max-width: 640px) {
+        .section { margin-top: 16px; }
+        .section h3 { font-size: 20px; margin: 0 0 12px; }
+        .section .lead { font-size: 14px; margin: 4px 0 12px; }
+        
+        /* Mobile card adjustments */
+        .card img { height: 140px; }
+        .card .content { padding: 10px 12px; }
+        .card h4 { font-size: 16px; }
+        .card .meta { font-size: 11px; gap: 8px; }
+      }
+      
+      /* Navigation arrows */
+      .nav-arrow {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        width: 50px; height: 50px; border-radius: 50%;
+        background: var(--card); border: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; transition: all 0.3s ease; z-index: 10;
+        box-shadow: 0 4px 12px rgba(0,0,0,.1);
+        font-size: 20px; font-weight: bold;
+      }
+      .nav-arrow:hover {
+        background: var(--brand); color: #fff; transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 6px 20px rgba(37,99,235,.3);
+      }
+      .nav-arrow.left { left: -25px; }
+      .nav-arrow.right { right: -25px; }
+      
+      /* Mobile navigation arrows */
+      @media (max-width: 640px) {
+        .nav-arrow {
+          width: 40px; height: 40px; font-size: 16px;
+        }
+        .nav-arrow.left { left: -15px; }
+        .nav-arrow.right { right: -15px; }
+        
+        /* Touch-friendly arrows */
+        .nav-arrow:active {
+          transform: translateY(-50%) scale(0.95);
+        }
+      }
+      .nav-arrow:disabled {
+        opacity: 0.3; cursor: not-allowed; transform: translateY(-50%);
+      }
+      .nav-arrow:disabled:hover {
+        background: var(--card); color: var(--text); transform: translateY(-50%);
+        box-shadow: 0 4px 12px rgba(0,0,0,.1);
+      }
+      .grid {
+        display: grid; gap: 16px;
+        grid-template-columns: repeat(12, 1fr);
+      }
+      .col-4 { grid-column: span 4; }
+      .col-6 { grid-column: span 6; }
+      @media (max-width: 980px) { 
+        .col-4 { grid-column: span 6; } 
+        .col-6 { grid-column: span 6; }
+      }
+      @media (max-width: 640px) { 
+        .col-4, .col-6 { grid-column: span 12; } 
+        .grid { gap: 12px; }
+        .card { margin-bottom: 8px; }
+      }
+
+        .card {
+          background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+          box-shadow: var(--shadow); overflow: hidden; cursor: pointer; transition: all 0.3s ease;
+          opacity: 1; transform: translateY(0);
+          position: relative;
+          transform-style: preserve-3d;
+          height: 320px;
+        }
+      .card:hover { transform: translateY(-2px); }
+      .card img { width: 100%; height: 160px; object-fit: cover; display: block; }
+      .card .content { padding: 12px 14px; }
+      
+      /* Card flip effect */
+      .card-front, .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        transition: transform 0.6s ease;
+      }
+      
+      .card-front {
+        transform: rotateY(0deg);
+      }
+      
+      .card-back {
+        transform: rotateY(180deg);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+      }
+      
+      .card.flipped .card-front {
+        transform: rotateY(-180deg);
+      }
+      
+      .card.flipped .card-back {
+        transform: rotateY(0deg);
+      }
+      
+      .card-back h4 {
+        color: white;
+        margin: 0 0 10px 0;
+        font-size: 18px;
+      }
+      
+      .card-back p {
+        color: rgba(255,255,255,0.9);
+        font-size: 14px;
+        line-height: 1.4;
+        margin: 0 0 15px 0;
+        flex-grow: 1;
+      }
+      
+      .card-back .meta {
+        color: rgba(255,255,255,0.8);
+        font-size: 12px;
+        margin-bottom: 15px;
+      }
+      
+      .card-back .detail-btn {
+        background: rgba(255,255,255,0.2);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        padding: 8px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s ease;
+        align-self: flex-start;
+        margin-bottom: 10px;
+      }
+      
+      .card-back .detail-btn:hover {
+        background: rgba(255,255,255,0.3);
+        border-color: rgba(255,255,255,0.5);
+      }
+      
+      /* Card action buttons */
+      .card-actions {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        display: flex;
+        gap: 8px;
+        z-index: 20;
+      }
+      
+      .card-action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.2s ease;
+        background: rgba(255,255,255,0.95);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        border: 2px solid rgba(255,255,255,0.8);
+      }
+      
+      .card-action-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      }
+      
+      .card-action-btn.liked {
+        background: #ff6b6b;
+        color: white;
+      }
+      
+      .card-action-btn.favorited {
+        background: #ffd93d;
+        color: white;
+      }
+      
+      .card-action-btn.liked:hover {
+        background: #ff5252;
+      }
+      
+      .card-action-btn.favorited:hover {
+        background: #ffc107;
+      }
+      .meta { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 10px; }
+      
+      /* Card transition animations */
+      .card-enter {
+        opacity: 0; transform: translateX(30px);
+        animation: cardSlideIn 0.4s ease forwards;
+      }
+      .card-exit {
+        opacity: 0; transform: translateX(-30px);
+        animation: cardSlideOut 0.3s ease forwards;
+      }
+      
+      @keyframes cardSlideIn {
+        from { opacity: 0; transform: translateX(30px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      
+      @keyframes cardSlideOut {
+        from { opacity: 1; transform: translateX(0); }
+        to { opacity: 0; transform: translateX(-30px); }
+      }
+      
+      .grid-transition {
+        position: relative; overflow: hidden;
+      }
+
+      .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border: 1px solid var(--border); padding: 2px 6px; border-radius: 6px; background: color-mix(in oklab, var(--card) 60%, transparent); }
+
+      /* Modal */
+      .modal {
+        position: fixed; inset: 0; display: none; place-items: center; background: rgba(0,0,0,.28);
+        z-index: 70; padding: 24px;
+      }
+      .modal.active { display: grid; }
+      .modal-card { width: min(720px, 96vw); background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+      .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+      .modal-body { padding: 16px; }
+
+      /* Footer tabs */
+      .dock {
+        position: sticky; bottom: 0; margin-top: 24px; background: color-mix(in oklab, var(--bg) 90%, transparent);
+        backdrop-filter: blur(6px); border-top: 1px solid var(--border);
+      }
+      .dock-inner { max-width: 680px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .dock-btn { 
+        text-align: center; padding: 12px 8px; font-size: 14px; color: var(--muted); 
+        cursor: pointer; transition: all 0.3s ease; border-radius: 8px; margin: 4px;
+        position: relative; overflow: hidden;
+      }
+      
+      /* Mobile dock */
+      @media (max-width: 640px) {
+        .dock { 
+          margin-top: 16px; 
+        }
+        .dock-inner { 
+          max-width: 100%; padding: 0 16px;
+        }
+        .dock-btn { 
+          padding: 10px 6px; font-size: 12px; margin: 2px;
+        }
+      }
+      .dock-btn:hover { 
+        color: var(--text); background: color-mix(in oklab, var(--card) 60%, transparent);
+        transform: translateY(-2px);
+      }
+      .dock-btn.active { 
+        color: var(--brand); font-weight: 600; background: color-mix(in oklab, var(--brand) 10%, transparent);
+        transform: translateY(-1px);
+      }
+      .dock-btn.active::before {
+        content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 20px; height: 3px; background: var(--brand); border-radius: 2px;
+        transition: all 0.3s ease;
+      }
+      .dock-btn::before {
+        content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+        width: 0; height: 3px; background: var(--brand); border-radius: 2px;
+        transition: all 0.3s ease;
+      }
+
+      /* Chatbot */
+      .chatbot-toggle {
+        position: fixed; bottom: 100px; right: 20px; z-index: 1000;
+        width: 60px; height: 60px; border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+        border: 3px solid #fff; box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        cursor: pointer; transition: all 0.3s ease;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 24px; color: #fff;
+        animation: chatbotPulse 2s infinite;
+      }
+      
+      /* Chatbot bubble */
+      .chatbot-bubble {
+        position: fixed; bottom: 170px; right: 20px; z-index: 999;
+        max-width: 250px; background: var(--card);
+        border: 1px solid var(--border); border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        padding: 12px 16px; font-size: 14px; line-height: 1.4;
+        color: var(--text); opacity: 0; transform: translateY(10px);
+        transition: all 0.3s ease; pointer-events: none;
+        backdrop-filter: blur(10px);
+      }
+      
+      .chatbot-bubble::after {
+        content: ''; position: absolute; bottom: -8px; right: 20px;
+        width: 0; height: 0; border-left: 8px solid transparent;
+        border-right: 8px solid transparent; border-top: 8px solid var(--card);
+      }
+      
+      .chatbot-bubble.show {
+        opacity: 1; transform: translateY(0);
+      }
+      
+      .chatbot-bubble.hide {
+        opacity: 0; transform: translateY(-10px);
+      }
+      
+      .chatbot-toggle:hover {
+        transform: scale(1.1); box-shadow: 0 12px 30px rgba(255, 107, 107, 0.6);
+      }
+      
+      .chatbot-toggle:active {
+        transform: scale(0.95);
+      }
+      
+      @keyframes chatbotPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+      
+      .chatbot-window {
+        position: fixed; bottom: 170px; right: 20px; z-index: 1001;
+        width: 320px; height: 400px; background: var(--card);
+        border: 1px solid var(--border); border-radius: 16px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        display: none; flex-direction: column;
+        backdrop-filter: blur(20px);
+      }
+      
+      .chatbot-header {
+        padding: 16px; border-bottom: 1px solid var(--border);
+        background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+        color: #fff; border-radius: 16px 16px 0 0;
+        display: flex; align-items: center; gap: 12px;
+      }
+      
+      .chatbot-avatar {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: rgba(255,255,255,0.2);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+      }
+      
+      .chatbot-title {
+        font-weight: 600; font-size: 14px;
+      }
+      
+      .chatbot-status {
+        font-size: 12px; opacity: 0.8;
+      }
+      
+      .chatbot-close {
+        margin-left: auto; background: none; border: none;
+        color: #fff; cursor: pointer; font-size: 18px;
+        padding: 4px; border-radius: 4px;
+        transition: background 0.2s ease;
+      }
+      
+      .chatbot-close:hover {
+        background: rgba(255,255,255,0.2);
+      }
+      
+      .chatbot-messages {
+        flex: 1; padding: 16px; overflow-y: auto;
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      
+      .chatbot-message {
+        max-width: 80%; padding: 12px 16px; border-radius: 18px;
+        font-size: 14px; line-height: 1.4;
+      }
+      
+      .chatbot-message.bot {
+        background: #f1f3f4; color: var(--text);
+        align-self: flex-start; border-radius: 18px 18px 18px 4px;
+      }
+      
+      .chatbot-message.user {
+        background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+        color: #fff; align-self: flex-end;
+        border-radius: 18px 18px 4px 18px;
+      }
+      
+      .chatbot-input {
+        padding: 16px; border-top: 1px solid var(--border);
+        display: flex; gap: 8px; align-items: center;
+      }
+      
+      .chatbot-input input {
+        flex: 1; padding: 10px 14px; border: 1px solid var(--border);
+        border-radius: 20px; outline: none; font-size: 14px;
+        background: var(--bg);
+      }
+      
+      .chatbot-send {
+        width: 36px; height: 36px; border-radius: 50%;
+        background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+        border: none; color: #fff; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px; transition: transform 0.2s ease;
+      }
+      
+      .chatbot-send:hover {
+        transform: scale(1.1);
+      }
+      
+      .chatbot-send:active {
+        transform: scale(0.95);
+      }
+      
+      /* Mobile chatbot */
+      @media (max-width: 640px) {
+        .chatbot-toggle {
+          width: 50px; height: 50px; bottom: 80px; right: 16px;
+          font-size: 20px;
+        }
+        
+        .chatbot-bubble {
+          max-width: calc(100vw - 80px); bottom: 140px; right: 16px;
+          font-size: 13px; padding: 10px 14px;
+        }
+        
+        .chatbot-window {
+          width: calc(100vw - 32px); height: 350px;
+          bottom: 140px; right: 16px; left: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <div class="logo" aria-label="logo">РК</div>
+        <div class="brand">俄罗斯美食</div>
+        <div class="nav-spacer"></div>
+        <button id="langToggle" class="btn ghost" aria-label="语言">中/EN/РУ</button>
+        <button id="themeToggle" class="btn ghost" aria-label="切换主题">🌗</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Main prototype canvas -->
+      <section>
+        <div class="hero" role="banner">
+          <div class="hero-inner">
+            <h1 class="title-xl" id="t-title">探索俄罗斯美食</h1>
+            <p class="subtitle" id="t-sub">从红菜汤到俄式饺子，品味广袤土地上的传统风味</p>
+
+            <div class="searchbar" role="search">
+              <div class="searchbar-inner">
+                <input id="searchInput" placeholder="搜索美食、城市或食谱…" aria-label="搜索" />
+              </div>
+              <button id="searchBtn" class="btn search-btn" aria-label="执行搜索">🔎</button>
+              <div id="suggest" class="chip-row" aria-live="polite"></div>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="主标签">
+              <button class="tab active" role="tab" aria-selected="true" data-tab="cities" id="t-tab-cities">热门城市</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="dishes" id="t-tab-dishes">热门美食</button>
+              <button class="tab" role="tab" aria-selected="false" data-tab="stories" id="t-tab-stories">美食文化</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cities -->
+        <div class="section" id="panel-cities" role="region" aria-label="热门城市">
+          <h3 id="t-h3-cities">热门城市</h3>
+          <button class="nav-arrow left" id="cities-prev" aria-label="上一个城市">‹</button>
+          <button class="nav-arrow right" id="cities-next" aria-label="下一个城市">›</button>
+          <div class="grid" id="cities-grid">
+            <!-- Cards will be dynamically generated by JavaScript -->
+          </div>
+        </div>
+
+        <!-- Dishes -->
+        <div class="section" id="panel-dishes" hidden role="region" aria-label="热门美食">
+          <h3 id="t-h3-dishes">热门美食</h3>
+          <button class="nav-arrow left" id="dishes-prev" aria-label="上一个美食">‹</button>
+          <button class="nav-arrow right" id="dishes-next" aria-label="下一个美食">›</button>
+          <div class="chip-row" id="filters">
+            <div class="chip active" data-filter="全部" id="t-filter-all">全部</div>
+            <div class="chip" data-filter="汤" id="t-filter-soup">汤</div>
+            <div class="chip" data-filter="主食" id="t-filter-staple">主食</div>
+            <div class="chip" data-filter="甜点" id="t-filter-dessert">甜点</div>
+            <div class="chip" data-filter="肉类" id="t-filter-meat">肉类</div>
+          </div>
+          <div class="grid" id="dishGrid" style="margin-top:12px"></div>
+        </div>
+
+        <!-- Stories -->
+        <div class="section" id="panel-stories" hidden role="region" aria-label="美食文化">
+          <h3 id="t-h3-stories">美食文化</h3>
+          <div class="grid">
+            <article class="card col-6" data-title="传统俄式厨房" data-type="story">
+              <img src="https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=1200&auto=format&fit=crop" alt="传统俄式厨房" />
+              <div class="content">
+                <h4>传统俄式厨房</h4>
+                <p class="meta">从木柴炉到茶炊，了解俄式烹饪背后的日常器具。</p>
+              </div>
+            </article>
+            <article class="card col-6" data-title="节日盛宴" data-type="story">
+              <img src="https://images.unsplash.com/photo-1543352634-873a3f99eb86?q=80&w=1200&auto=format&fit=crop" alt="节日盛宴" />
+              <div class="content">
+                <h4>节日盛宴</h4>
+                <p class="meta">感受节庆中的美食与分享传统。</p>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="dock">
+          <div class="dock-inner">
+            <div class="dock-btn active" data-page="explore">探索</div>
+            <div class="dock-btn" data-page="recipes">食谱</div>
+            <div class="dock-btn" data-page="favorites">收藏</div>
+            <div class="dock-btn" data-page="profile">我的</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hot dishes section like the screenshot -->
+      <section class="section">
+        <div class="center">
+          <h2 style="margin:0 0 8px;font-size:28px" id="t-hot-title">热门美食</h2>
+          <p class="lead" id="t-hot-sub">最受欢迎的俄式传统菜肴</p>
+        </div>
+        <button class="nav-arrow left" id="hot-dishes-prev" aria-label="上一个美食">‹</button>
+        <button class="nav-arrow right" id="hot-dishes-next" aria-label="下一个美食">›</button>
+        <div class="grid" id="hot-dishes-grid">
+          <!-- Cards will be dynamically generated by JavaScript -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal" id="detailModal" aria-modal="true" role="dialog" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <strong id="modalTitle">详情</strong>
+          <button class="btn ghost" id="closeModal" aria-label="关闭">关闭</button>
+        </div>
+        <div class="modal-body" id="modalBody">加载中…</div>
+      </div>
+    </div>
+
+    <!-- Chatbot -->
+    <button class="chatbot-toggle" id="chatbotToggle" aria-label="打开美食助手">
+      🤖🍽️
+    </button>
+    
+    <div class="chatbot-bubble" id="chatbotBubble">
+      <span id="bubbleText">正在加载美食知识...</span>
+    </div>
+    
+    <div class="chatbot-window" id="chatbotWindow">
+      <div class="chatbot-header">
+        <div class="chatbot-avatar">🤖</div>
+        <div>
+          <div class="chatbot-title">美食助手</div>
+          <div class="chatbot-status">在线 · 随时为您服务</div>
+        </div>
+        <button class="chatbot-close" id="chatbotClose" aria-label="关闭">×</button>
+      </div>
+      
+      <div class="chatbot-messages" id="chatbotMessages">
+        <div class="chatbot-message bot">
+          您好！我是您的俄式美食助手 🤖<br>
+          我可以帮您了解传统俄式菜肴、推荐美食、解答烹饪问题等。有什么想了解的吗？
+        </div>
+      </div>
+      
+      <div class="chatbot-input">
+        <input type="text" id="chatbotInput" placeholder="输入您的问题..." autocomplete="off">
+        <button class="chatbot-send" id="chatbotSend" aria-label="发送">➤</button>
+      </div>
+    </div>
+
+    <script>
+      console.log('Script starting...');
+      alert('Script is loading!');
+      
+      // i18n
+      const i18n = {
+        zh: { 
+          title: '探索俄罗斯美食', 
+          sub: '从红菜汤到俄式饺子，品味广袤土地上的传统风味', 
+          cities: '热门城市', 
+          dishes: '热门美食', 
+          stories: '美食文化', 
+          search: '搜索美食、城市或食谱…', 
+          filters: { 
+            all: '全部', 
+            soup: '汤', 
+            staple: '主食', 
+            dessert: '甜点', 
+            meat: '肉类' 
+          } 
+        },
+        en: { 
+          title: 'Explore Russian Cuisine', 
+          sub: 'From borscht to pelmeni, taste the traditions across the land', 
+          cities: 'Popular Cities', 
+          dishes: 'Popular Dishes', 
+          stories: 'Food Culture', 
+          search: 'Search dishes, cities or recipes…', 
+          filters: { 
+            all: 'All', 
+            soup: 'Soup', 
+            staple: 'Staple', 
+            dessert: 'Dessert', 
+            meat: 'Meat' 
+          } 
+        },
+        ru: { 
+          title: 'Исследуйте русскую кухню', 
+          sub: 'От борща до пельменей — вкус традиций огромной страны', 
+          cities: 'Популярные города', 
+          dishes: 'Популярные блюда', 
+          stories: 'Культура еды', 
+          search: 'Поиск блюд, городов или рецептов…', 
+          filters: { 
+            all: 'Все', 
+            soup: 'Суп', 
+            staple: 'Основное', 
+            dessert: 'Десерт', 
+            meat: 'Мясо' 
+          } 
+        }
+      };
+      
+      let lang = localStorage.getItem('lang') || 'zh';
+      
+      function applyLang() {
+        const t = i18n[lang];
+        if (!t) return;
+        
+        const elements = [
+          { id: 't-title', text: t.title },
+          { id: 't-sub', text: t.sub },
+          { id: 't-tab-cities', text: t.cities },
+          { id: 't-tab-dishes', text: t.dishes },
+          { id: 't-tab-stories', text: t.stories },
+          { id: 't-h3-cities', text: t.cities },
+          { id: 't-h3-dishes', text: t.dishes },
+          { id: 't-h3-stories', text: t.stories },
+          { id: 't-filter-all', text: t.filters.all },
+          { id: 't-filter-soup', text: t.filters.soup },
+          { id: 't-filter-staple', text: t.filters.staple },
+          { id: 't-filter-dessert', text: t.filters.dessert },
+          { id: 't-filter-meat', text: t.filters.meat }
+        ];
+        
+        elements.forEach(item => {
+          const element = document.getElementById(item.id);
+          if (element) {
+            element.textContent = item.text;
+          }
+        });
+        
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.placeholder = t.search;
+        }
+      }
+      // Language and theme setup moved to main DOMContentLoaded
+
+      // Tabs
+      const tabs = document.querySelectorAll('.tab');
+      const panels = {
+        cities: document.getElementById('panel-cities'),
+        dishes: document.getElementById('panel-dishes'),
+        stories: document.getElementById('panel-stories')
+      };
+      tabs.forEach(t => t.addEventListener('click', () => {
+        tabs.forEach(x => { x.classList.remove('active'); x.setAttribute('aria-selected','false'); });
+        t.classList.add('active'); t.setAttribute('aria-selected','true');
+        Object.values(panels).forEach(p => p.hidden = true);
+        panels[t.dataset.tab].hidden = false;
+      }));
+
+      // Search suggestions
+      const sugg = [];
+      const suggestWrap = document.getElementById('suggest');
+      function renderSuggest(keyword) {
+        suggestWrap.innerHTML = '';
+        const pool = sugg.filter(s => !keyword || s.includes(keyword)).slice(0,5);
+        pool.forEach(s => {
+          const c = document.createElement('div'); c.className = 'chip'; c.textContent = s;
+          c.addEventListener('click', () => doSearch(s));
+          suggestWrap.appendChild(c);
+        });
+      }
+      const input = document.getElementById('searchInput');
+      input.addEventListener('input', () => renderSuggest(input.value.trim()));
+      // ensure input container stretches exactly like translucent box
+      const searchbarInner = document.querySelector('.searchbar-inner');
+      function syncSearchbarHeight() {
+        const h = Math.max(52, input.scrollHeight + 16);
+        searchbarInner.style.minHeight = h + 'px';
+      }
+      syncSearchbarHeight();
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(input.value.trim()); });
+      document.getElementById('searchBtn').addEventListener('click', () => doSearch(input.value.trim()));
+      renderSuggest('');
+
+      function doSearch(q) {
+        if (!q) return;
+        openModal('搜索结果', `你搜索了：<strong>${q}</strong>。为你推荐相关菜品与城市。`);
+      }
+
+      // Dishes data & filters
+      const dishes = [
+        { title: '红菜汤', tag: '汤', img: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式饺子', tag: '主食', img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式薄饼', tag: '甜点', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '牛肉斯特罗加诺夫', tag: '肉类', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop' },
+        { title: '蘑菇汤', tag: '汤', img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop' },
+      ];
+      const dishGrid = document.getElementById('dishGrid');
+      renderDishes();
+      document.getElementById('filters').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip'); if (!chip) return;
+        document.querySelectorAll('#filters .chip').forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active'); renderDishes(chip.dataset.filter);
+      });
+
+      // Cards -> modal (only for story cards)
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest('.card');
+        if (card && card.dataset.title && card.dataset.type === 'story') {
+          openModal(card.dataset.title, `你打开了 <strong>${card.dataset.title}</strong> 的详情（类型：${card.dataset.type}）。`);
+        }
+      });
+
+      // Modal handlers
+      const modal = document.getElementById('detailModal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const closeModal = document.getElementById('closeModal');
+      function openModal(title, html) {
+        modalTitle.textContent = title; modalBody.innerHTML = html; modal.classList.add('active');
+      }
+      function hideModal() { modal.classList.remove('active'); }
+      closeModal.addEventListener('click', hideModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) hideModal(); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
+
+      // Intro modal
+      document.getElementById('openIntro').addEventListener('click', () => openModal('导览', '通过顶部标签与筛选快速体验原型交互。'));
+
+      // Dock navigation
+      const dockBtns = document.querySelectorAll('.dock-btn');
+      dockBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          // Remove active from all buttons
+          dockBtns.forEach(b => b.classList.remove('active'));
+          // Add active to clicked button
+          btn.classList.add('active');
+          
+          // Get page type
+          const page = btn.dataset.page;
+          
+          // Show different content based on page
+          switch(page) {
+            case 'explore':
+              openModal('探索', '这里是探索页面，可以浏览热门城市、美食和文化内容。');
+              break;
+            case 'recipes':
+              openModal('食谱', '这里是食谱页面，可以查看详细的烹饪步骤和食材清单。');
+              break;
+            case 'favorites':
+              openModal('收藏', '这里是收藏页面，可以查看你收藏的美食和城市。');
+              break;
+            case 'profile':
+              openModal('我的', '这里是个人中心，可以查看个人信息和设置。');
+              break;
+          }
+        });
+      });
+
+      // Add smooth indicator animation
+      function updateIndicator() {
+        const activeBtn = document.querySelector('.dock-btn.active');
+        if (activeBtn) {
+          let indicator = document.querySelector('.dock-indicator');
+          if (!indicator) {
+            const newIndicator = document.createElement('div');
+            newIndicator.className = 'dock-indicator';
+            newIndicator.style.cssText = `
+              position: absolute; bottom: 0; height: 3px; background: var(--brand); 
+              border-radius: 2px; transition: all 0.3s ease; z-index: 10;
+            `;
+            document.querySelector('.dock-inner').style.position = 'relative';
+            document.querySelector('.dock-inner').appendChild(newIndicator);
+            indicator = newIndicator;
+          }
+          
+          const btnRect = activeBtn.getBoundingClientRect();
+          const containerRect = document.querySelector('.dock-inner').getBoundingClientRect();
+          
+          indicator.style.left = (btnRect.left - containerRect.left + btnRect.width/2 - 10) + 'px';
+          indicator.style.width = '20px';
+        }
+      }
+      
+      // Initialize indicator
+      updateIndicator();
+      
+      // Update indicator on button click
+      dockBtns.forEach(btn => {
+        btn.addEventListener('click', updateIndicator);
+      });
+
+      // Navigation arrows functionality
+      
+      const citiesData = [
+        { title: '莫斯科', count: 45, tag: '中部地区', img: 'https://images.unsplash.com/photo-1544198365-ccfd2d0f1c03?q=80&w=1200&auto=format&fit=crop' },
+        { title: '圣彼得堡', count: 38, tag: '西北地区', img: 'https://images.unsplash.com/photo-1569428034239-4d38cf4aa92b?q=80&w=1200&auto=format&fit=crop' },
+        { title: '喀山', count: 31, tag: '鞑靼风味', img: 'https://images.unsplash.com/photo-1604232124318-1a7a9d7be35a?q=80&w=1200&auto=format&fit=crop' },
+        { title: '叶卡捷琳堡', count: 28, tag: '乌拉尔地区', img: 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?q=80&w=1200&auto=format&fit=crop' },
+        { title: '新西伯利亚', count: 25, tag: '西伯利亚', img: 'https://images.unsplash.com/photo-1583336663277-620dc1996580?q=80&w=1200&auto=format&fit=crop' },
+        { title: '下诺夫哥罗德', count: 22, tag: '伏尔加地区', img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1200&auto=format&fit=crop' },
+        { title: '萨马拉', count: 20, tag: '伏尔加河畔', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '顿河畔罗斯托夫', count: 18, tag: '南部地区', img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1200&auto=format&fit=crop' },
+        { title: '克拉斯诺亚尔斯克', count: 16, tag: '西伯利亚东部', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '符拉迪沃斯托克', count: 14, tag: '远东地区', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '伊尔库茨克', count: 12, tag: '贝加尔湖地区', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '雅库茨克', count: 10, tag: '极地地区', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' }
+      ];
+
+      const dishesData = [
+        { title: '红菜汤', tag: '汤', img: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式饺子', tag: '主食', img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式薄饼', tag: '甜点', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '牛肉斯特罗加诺夫', tag: '肉类', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop' },
+        { title: '蘑菇汤', tag: '汤', img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式烤肉', tag: '肉类', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式沙拉', tag: '冷菜', img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式煎饼', tag: '主食', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式炖肉', tag: '肉类', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式面包', tag: '主食', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式果酱', tag: '甜点', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式茶点', tag: '饮品', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' }
+      ];
+
+      const hotDishesData = [
+        { title: '红菜汤', rating: 4.8, time: '45分钟', original: 'Борщ', img: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式饺子', rating: 4.9, time: '60分钟', original: 'Пельмени', img: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式薄饼', rating: 4.7, time: '30分钟', original: 'Блины', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '牛肉炖菜', rating: 4.6, time: '40分钟', original: 'Бефстроганов', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式烤肉', rating: 4.5, time: '50分钟', original: 'Шашлык', img: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式沙拉', rating: 4.4, time: '20分钟', original: 'Оливье', img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式煎饼', rating: 4.3, time: '25分钟', original: 'Оладьи', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式炖肉', rating: 4.2, time: '55分钟', original: 'Тушеное мясо', img: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式面包', rating: 4.1, time: '35分钟', original: 'Хлеб', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式果酱', rating: 4.0, time: '15分钟', original: 'Варенье', img: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式茶点', rating: 3.9, time: '10分钟', original: 'Чай с выпечкой', img: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=1200&auto=format&fit=crop' },
+        { title: '俄式汤品', rating: 3.8, time: '50分钟', original: 'Суп', img: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop' }
+      ];
+    </script>
+
+    <script>
+      // Wait for DOM to be ready
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, initializing...');
+        
+        // 简单测试
+        try {
+          console.log('Testing basic functionality...');
+          const testElement = document.getElementById('cities-grid');
+          console.log('cities-grid element found:', testElement);
+          
+          // 渲染卡片
+          renderSimpleCards();
+        } catch (error) {
+          console.error('Error in main script:', error);
+        }
+        
+        // Language setup
+        document.getElementById('langToggle').addEventListener('click', () => {
+          lang = lang === 'zh' ? 'en' : lang === 'en' ? 'ru' : 'zh';
+          localStorage.setItem('lang', lang);
+          applyLang();
+        });
+        
+        // Theme setup
+        const themeToggle = document.getElementById('themeToggle');
+        const preferDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const saved = localStorage.getItem('theme');
+        const applyTheme = (mode) => {
+          document.documentElement.setAttribute('data-theme', mode);
+          localStorage.setItem('theme', mode);
+          themeToggle.textContent = mode === 'dark' ? '☀️' : '🌙';
+        };
+        const initialTheme = saved || (preferDark ? 'dark' : 'light');
+        applyTheme(initialTheme);
+        themeToggle.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          applyTheme(current === 'dark' ? 'light' : 'dark');
+        });
+        
+        // Initialize navigation indices
+        let citiesIndex = 0;
+        let dishesIndex = 0;
+        let hotDishesIndex = 0;
+        
+        // 简化渲染函数
+        function renderSimpleCards() {
+          console.log('开始简化渲染...');
+          
+          // 渲染城市卡片
+          const citiesGrid = document.getElementById('cities-grid');
+          if (citiesGrid) {
+            citiesGrid.innerHTML = '';
+            for (let i = 0; i < Math.min(3, citiesData.length); i++) {
+              const city = citiesData[i];
+              const card = document.createElement('article');
+              card.className = 'card col-4';
+              card.innerHTML = `
+                <img src="${city.img}" alt="${city.title}" />
+                <div class="content">
+                  <h4>${city.title}</h4>
+                  <div class="meta"><span>${city.count} 道菜</span><span>${city.tag}</span></div>
+                </div>
+              `;
+              citiesGrid.appendChild(card);
+            }
+            console.log('城市卡片渲染完成');
+          }
+          
+          // 渲染热门美食卡片
+          const hotDishesGrid = document.getElementById('hot-dishes-grid');
+          if (hotDishesGrid) {
+            hotDishesGrid.innerHTML = '';
+            for (let i = 0; i < Math.min(4, hotDishesData.length); i++) {
+              const dish = hotDishesData[i];
+              const card = document.createElement('article');
+              card.className = 'card col-6';
+              card.innerHTML = `
+                <img src="${dish.img}" alt="${dish.title}" />
+                <div class="content">
+                  <h4>${dish.title}</h4>
+                  <div class="meta"><span>${dish.original}</span><span>★ ${dish.rating}</span><span>${dish.time}</span></div>
+                </div>
+              `;
+              hotDishesGrid.appendChild(card);
+            }
+            console.log('热门美食卡片渲染完成');
+          }
+        }
+        
+        // Dish descriptions
+        function getDishDescription(dishName) {
+          const descriptions = {
+            '红菜汤': '俄罗斯最著名的汤品，用甜菜根、牛肉、土豆等食材制作。营养丰富，颜色鲜艳，是俄式家庭聚餐的必备菜品。',
+            '俄式饺子': '俄罗斯传统主食，类似中国的饺子但更大。通常用牛肉、猪肉或羊肉做馅，配酸奶油食用，味道非常棒！',
+            '俄式薄饼': '俄罗斯传统薄饼，类似法式可丽饼。可以配果酱、蜂蜜或鱼子酱食用，制作简单，是早餐的完美选择！',
+            '牛肉斯特罗加诺夫': '经典的俄式牛肉料理，用牛肉丝配蘑菇和酸奶油制作。口感丰富，是俄式料理的代表作之一。',
+            '蘑菇汤': '俄式传统汤品，用新鲜蘑菇和奶油制作。口感浓郁，营养丰富，是俄式料理中的经典汤品。',
+            '俄式烤肉': '俄罗斯传统烤肉，用各种肉类和蔬菜制作。口感鲜美，是俄式聚餐的必备菜品。',
+            '俄式沙拉': '俄式传统沙拉，用土豆、胡萝卜、鸡蛋等食材制作。口感清爽，是俄式料理中的经典冷菜。',
+            '俄式煎饼': '俄罗斯传统煎饼，口感松软香甜。可以配果酱或蜂蜜食用，是俄式早餐的经典选择。',
+            '俄式炖肉': '俄式传统炖肉，用各种肉类和蔬菜慢炖制作。口感丰富，营养丰富，是俄式料理中的经典菜品。',
+            '俄式面包': '俄罗斯传统面包，口感松软香甜。是俄式料理中的主食，配各种菜品食用都很美味。',
+            '俄式果酱': '俄式传统果酱，用各种水果制作。口感香甜，是俄式早餐和甜点的经典搭配。',
+            '俄式茶点': '俄式传统茶点，配茶食用的小点心。口感香甜，是俄式茶文化的经典代表。'
+          };
+          return descriptions[dishName] || '这是一道美味的俄式料理，具有独特的俄罗斯风味。';
+        }
+        
+        // City descriptions
+        function getCityDescription(cityName) {
+          const descriptions = {
+            '莫斯科': '俄罗斯首都，拥有丰富的历史文化和美食传统。这里汇聚了最正宗的俄式料理，从传统红菜汤到现代创新菜品应有尽有。',
+            '圣彼得堡': '俄罗斯文化之都，被誉为"北方威尼斯"。这里的俄式美食融合了欧洲风味，精致典雅，是品味俄式料理的绝佳之地。',
+            '喀山': '鞑靼斯坦共和国首府，多元文化交融的城市。这里的俄式美食融合了鞑靼、俄罗斯等多种文化元素，风味独特。',
+            '叶卡捷琳堡': '乌拉尔地区的中心城市，工业与美食并重。这里的俄式料理保留了传统风味，同时融入了乌拉尔地区的特色。',
+            '新西伯利亚': '西伯利亚地区的重要城市，气候严寒但美食丰富。这里的俄式料理以温暖滋补为主，适合寒冷气候。',
+            '下诺夫哥罗德': '伏尔加河畔的历史名城，拥有悠久的俄式美食传统。这里的料理以河鲜和传统俄式菜品为特色。',
+            '萨马拉': '伏尔加河畔的美丽城市，以河鲜料理闻名。这里的俄式美食融合了河流文化和传统料理。',
+            '顿河畔罗斯托夫': '南部地区的重要城市，气候温暖，美食丰富。这里的俄式料理融合了南方特色，风味独特。',
+            '克拉斯诺亚尔斯克': '西伯利亚东部的重要城市，以自然风光和美食著称。这里的俄式料理保留了传统西伯利亚风味。',
+            '符拉迪沃斯托克': '远东地区的重要港口城市，融合了亚洲和俄罗斯文化。这里的俄式美食独具特色，值得一试。',
+            '伊尔库茨克': '贝加尔湖地区的中心城市，以湖鲜料理闻名。这里的俄式美食融合了湖泊文化和传统料理。',
+            '雅库茨克': '极地地区的城市，气候极端但美食独特。这里的俄式料理适应了极地气候，营养丰富。'
+          };
+          return descriptions[cityName] || '这是一个美丽的俄罗斯城市，拥有丰富的俄式美食文化。';
+        }
+        
+        // Define renderCities function
+        function renderCities() {
+          const grid = document.getElementById('cities-grid');
+          
+          // Add transition class
+          grid.classList.add('grid-transition');
+          
+          // Fade out current cards
+          const currentCards = grid.querySelectorAll('.card');
+          currentCards.forEach((card, index) => {
+            card.classList.add('card-exit');
+            setTimeout(() => {
+              if (card.parentNode) card.remove();
+            }, 300);
+          });
+          
+          // Clear grid after animation
+          setTimeout(() => {
+            grid.innerHTML = '';
+            const startIndex = citiesIndex;
+            const endIndex = Math.min(startIndex + 3, citiesData.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+              const city = citiesData[i];
+              const card = document.createElement('article');
+              card.className = 'card col-4 card-enter';
+              card.dataset.title = city.title;
+              card.dataset.type = 'city';
+              card.innerHTML = `
+                <div class="card-front">
+                  <img src="${city.img}" alt="${city.title}" />
+                  <div class="content">
+                    <h4>${city.title}</h4>
+                    <div class="meta"><span>${city.count} 道菜</span><span>${city.tag}</span></div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="card-action-btn like-btn" data-city="${city.title}" title="点赞">👍</button>
+                    <button class="card-action-btn favorite-btn" data-city="${city.title}" title="收藏">⭐</button>
+                  </div>
+                </div>
+                <div class="card-back">
+                  <h4>${city.title}</h4>
+                  <p>${getCityDescription(city.title)}</p>
+                  <div class="meta">${city.count} 道菜 · ${city.tag}</div>
+                  <button class="detail-btn" data-city="${city.title}">查看详情</button>
+                  <div class="card-actions">
+                    <button class="card-action-btn like-btn" data-city="${city.title}" title="点赞">👍</button>
+                    <button class="card-action-btn favorite-btn" data-city="${city.title}" title="收藏">⭐</button>
+                  </div>
+                </div>
+              `;
+              grid.appendChild(card);
+            }
+            
+            // Remove transition class after animation
+            setTimeout(() => {
+              grid.classList.remove('grid-transition');
+              const newCards = grid.querySelectorAll('.card');
+              newCards.forEach(card => {
+                card.classList.remove('card-enter');
+              });
+            }, 400);
+          }, 300);
+          
+          // Update arrow states
+          document.getElementById('cities-prev').disabled = citiesIndex === 0;
+          document.getElementById('cities-next').disabled = citiesIndex + 3 >= citiesData.length;
+        }
+        
+        // Define renderHotDishes function
+        function renderHotDishes() {
+          const grid = document.getElementById('hot-dishes-grid');
+          
+          // Add transition class
+          grid.classList.add('grid-transition');
+          
+          // Fade out current cards
+          const currentCards = grid.querySelectorAll('.card');
+          currentCards.forEach((card, index) => {
+            card.classList.add('card-exit');
+            setTimeout(() => {
+              if (card.parentNode) card.remove();
+            }, 300);
+          });
+          
+          // Clear grid after animation
+          setTimeout(() => {
+            grid.innerHTML = '';
+            const startIndex = hotDishesIndex;
+            const endIndex = Math.min(startIndex + 4, hotDishesData.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+              const dish = hotDishesData[i];
+              const card = document.createElement('article');
+              card.className = 'card col-6 card-enter';
+              card.dataset.title = dish.title;
+              card.dataset.type = 'dish';
+              card.innerHTML = `
+                <div class="card-front">
+                  <img src="${dish.img}" alt="${dish.title}" />
+                  <div class="content">
+                    <h4>${dish.title}</h4>
+                    <div class="meta"><span>${dish.original}</span><span>★ ${dish.rating}</span><span>⏱ ${dish.time}</span></div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="card-action-btn like-btn" data-dish="${dish.title}" title="点赞">👍</button>
+                    <button class="card-action-btn favorite-btn" data-dish="${dish.title}" title="收藏">⭐</button>
+                  </div>
+                </div>
+                <div class="card-back">
+                  <h4>${dish.title}</h4>
+                  <p>${getDishDescription(dish.title)}</p>
+                  <div class="meta">${dish.original} · ★ ${dish.rating} · ⏱ ${dish.time}</div>
+                  <button class="detail-btn" data-dish="${dish.title}">查看详情</button>
+                  <div class="card-actions">
+                    <button class="card-action-btn like-btn" data-dish="${dish.title}" title="点赞">👍</button>
+                    <button class="card-action-btn favorite-btn" data-dish="${dish.title}" title="收藏">⭐</button>
+                  </div>
+                </div>
+              `;
+              grid.appendChild(card);
+            }
+            
+            // Remove transition class after animation
+            setTimeout(() => {
+              grid.classList.remove('grid-transition');
+              const newCards = grid.querySelectorAll('.card');
+              newCards.forEach(card => {
+                card.classList.remove('card-enter');
+              });
+            }, 400);
+          }, 300);
+          
+          // Update arrow states
+          document.getElementById('hot-dishes-prev').disabled = hotDishesIndex === 0;
+          document.getElementById('hot-dishes-next').disabled = hotDishesIndex + 4 >= hotDishesData.length;
+        }
+        
+        // Define renderDishes function
+        function renderDishes() {
+          const grid = document.getElementById('dishGrid');
+          
+          // Add transition class
+          grid.classList.add('grid-transition');
+          
+          // Fade out current cards
+          const currentCards = grid.querySelectorAll('.card');
+          currentCards.forEach((card, index) => {
+            card.classList.add('card-exit');
+            setTimeout(() => {
+              if (card.parentNode) card.remove();
+            }, 300);
+          });
+          
+          // Clear grid after animation
+          setTimeout(() => {
+            grid.innerHTML = '';
+            const startIndex = dishesIndex;
+            const endIndex = Math.min(startIndex + 3, dishesData.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+              const dish = dishesData[i];
+              const card = document.createElement('article');
+              card.className = 'card col-4 card-enter';
+              card.dataset.title = dish.title;
+              card.dataset.type = 'dish';
+              card.innerHTML = `
+                <div class="card-front">
+                  <img src="${dish.img}" alt="${dish.title}" />
+                  <div class="content">
+                    <h4>${dish.title}</h4>
+                    <div class="meta"><span>${dish.tag}</span><span>约 30~60 分</span></div>
+                  </div>
+                  <div class="card-actions">
+                    <button class="card-action-btn like-btn" data-dish="${dish.title}" title="点赞">👍</button>
+                    <button class="card-action-btn favorite-btn" data-dish="${dish.title}" title="收藏">⭐</button>
+                  </div>
+                </div>
+                <div class="card-back">
+                  <h4>${dish.title}</h4>
+                  <p>${getDishDescription(dish.title)}</p>
+                  <div class="meta">${dish.tag} · 约 30~60 分</div>
+                  <button class="detail-btn" data-dish="${dish.title}">查看详情</button>
+                  <div class="card-actions">
+                    <button class="card-action-btn like-btn" data-dish="${dish.title}" title="点赞">👍</button>
+                    <button class="card-action-btn favorite-btn" data-dish="${dish.title}" title="收藏">⭐</button>
+                  </div>
+                </div>
+              `;
+              // Remove direct card click - only detail button will navigate
+              grid.appendChild(card);
+            }
+            
+            // Remove transition class after animation
+            setTimeout(() => {
+              grid.classList.remove('grid-transition');
+              const newCards = grid.querySelectorAll('.card');
+              newCards.forEach(card => {
+                card.classList.remove('card-enter');
+              });
+            }, 400);
+          }, 300);
+          
+          // Update arrow states
+          document.getElementById('dishes-prev').disabled = dishesIndex === 0;
+          document.getElementById('dishes-next').disabled = dishesIndex + 3 >= dishesData.length;
+        }
+        
+        // Initialize
+        console.log('Starting renderCities...');
+        console.log('citiesData length:', citiesData.length);
+        console.log('citiesIndex:', citiesIndex);
+        try {
+          renderCities();
+          console.log('renderCities completed');
+          // Check if cards were created
+          const citiesGrid = document.getElementById('cities-grid');
+          console.log('citiesGrid element:', citiesGrid);
+          const cards = citiesGrid.querySelectorAll('.card');
+          console.log('Cities cards created:', cards.length);
+          if (cards.length === 0) {
+            console.error('No cards were created!');
+            console.log('Grid innerHTML:', citiesGrid.innerHTML);
+          }
+        } catch (error) {
+          console.error('renderCities error:', error);
+        }
+        
+        console.log('Starting renderDishes...');
+        try {
+          renderDishes();
+          console.log('renderDishes completed');
+          // Check if cards were created
+          const dishesGrid = document.getElementById('dishGrid');
+          const cards = dishesGrid.querySelectorAll('.card');
+          console.log('Dishes cards created:', cards.length);
+        } catch (error) {
+          console.error('renderDishes error:', error);
+        }
+        
+        console.log('Starting renderHotDishes...');
+        try {
+          renderHotDishes();
+          console.log('renderHotDishes completed');
+          // Check if cards were created
+          const hotDishesGrid = document.getElementById('hot-dishes-grid');
+          const cards = hotDishesGrid.querySelectorAll('.card');
+          console.log('Hot dishes cards created:', cards.length);
+        } catch (error) {
+          console.error('renderHotDishes error:', error);
+        }
+
+        // Cities navigation
+        document.getElementById('cities-prev').addEventListener('click', () => {
+          console.log('Cities prev clicked, current index:', citiesIndex);
+          if (citiesIndex > 0) {
+            citiesIndex -= 1;
+            renderCities();
+          }
+        });
+
+        document.getElementById('cities-next').addEventListener('click', () => {
+          console.log('Cities next clicked, current index:', citiesIndex);
+          if (citiesIndex + 3 < citiesData.length) {
+            citiesIndex += 1;
+            renderCities();
+          }
+        });
+
+        // Dishes navigation
+        document.getElementById('dishes-prev').addEventListener('click', () => {
+          console.log('Dishes prev clicked, current index:', dishesIndex);
+          if (dishesIndex > 0) {
+            dishesIndex -= 1;
+            renderDishes();
+          }
+        });
+
+        document.getElementById('dishes-next').addEventListener('click', () => {
+          console.log('Dishes next clicked, current index:', dishesIndex);
+          if (dishesIndex + 3 < dishesData.length) {
+            dishesIndex += 1;
+            renderDishes();
+          }
+        });
+
+        // Hot dishes navigation
+        document.getElementById('hot-dishes-prev').addEventListener('click', () => {
+          console.log('Hot dishes prev clicked, current index:', hotDishesIndex);
+          if (hotDishesIndex > 0) {
+            hotDishesIndex -= 1;
+            renderHotDishes();
+          }
+        });
+
+        document.getElementById('hot-dishes-next').addEventListener('click', () => {
+          console.log('Hot dishes next clicked, current index:', hotDishesIndex);
+          if (hotDishesIndex + 4 < hotDishesData.length) {
+            hotDishesIndex += 1;
+            renderHotDishes();
+          }
+        });
+      });
+
+      // Chatbot functionality
+      const chatbotToggle = document.getElementById('chatbotToggle');
+      const chatbotWindow = document.getElementById('chatbotWindow');
+      const chatbotClose = document.getElementById('chatbotClose');
+      const chatbotInput = document.getElementById('chatbotInput');
+      const chatbotSend = document.getElementById('chatbotSend');
+      const chatbotMessages = document.getElementById('chatbotMessages');
+      const chatbotBubble = document.getElementById('chatbotBubble');
+      const bubbleText = document.getElementById('bubbleText');
+
+      let isChatbotOpen = false;
+      let bubbleTimeout = null;
+      let bubbleInterval = null;
+
+      // Toggle chatbot window
+      chatbotToggle.addEventListener('click', () => {
+        isChatbotOpen = !isChatbotOpen;
+        chatbotWindow.style.display = isChatbotOpen ? 'flex' : 'none';
+        if (isChatbotOpen) {
+          chatbotInput.focus();
+          hideBubble();
+        }
+      });
+
+      // Close chatbot
+      chatbotClose.addEventListener('click', () => {
+        isChatbotOpen = false;
+        chatbotWindow.style.display = 'none';
+      });
+
+      // Send message
+      function sendMessage() {
+        const message = chatbotInput.value.trim();
+        if (!message) return;
+
+        // Add user message
+        addMessage(message, 'user');
+        chatbotInput.value = '';
+
+        // Simulate bot response
+        setTimeout(() => {
+          const response = getBotResponse(message);
+          addMessage(response, 'bot');
+        }, 1000);
+      }
+
+      // Add message to chat
+      function addMessage(text, sender) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chatbot-message ${sender}`;
+        messageDiv.textContent = text;
+        chatbotMessages.appendChild(messageDiv);
+        chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+      }
+
+      // Get bot response
+      function getBotResponse(message) {
+        const responses = {
+          '红菜汤': '红菜汤(Борщ)是俄罗斯最著名的汤品之一！它用甜菜根、牛肉、土豆等食材制作，营养丰富，颜色鲜艳。制作时间约45分钟，是俄式家庭聚餐的必备菜品。',
+          '俄式饺子': '俄式饺子(Пельмени)是俄罗斯传统主食，类似中国的饺子但更大。通常用牛肉、猪肉或羊肉做馅，配酸奶油食用。制作需要一些技巧，但味道非常棒！',
+          '俄式薄饼': '俄式薄饼(Блины)是俄罗斯传统薄饼，类似法式可丽饼。可以配果酱、蜂蜜或鱼子酱食用。制作简单，是早餐的完美选择！',
+          '莫斯科': '莫斯科是俄罗斯的首都，拥有丰富的俄式美食文化。这里可以找到最正宗的俄式餐厅，从传统红菜汤到现代俄式料理应有尽有。',
+          '圣彼得堡': '圣彼得堡是俄罗斯的文化之都，这里的俄式美食融合了欧洲风味。推荐尝试当地的俄式沙拉和传统甜点。',
+          '推荐': '我推荐您尝试这些经典俄式美食：\n1. 红菜汤 - 俄罗斯国汤\n2. 俄式饺子 - 传统主食\n3. 俄式薄饼 - 经典早餐\n4. 俄式烤肉 - 节日美食',
+          '做法': '我可以为您详细介绍俄式美食的制作方法！请告诉我您想了解哪道菜的具体做法，我会提供详细的步骤和技巧。',
+          '历史': '俄式美食有着悠久的历史，融合了斯拉夫、蒙古、欧洲等多种文化元素。每道菜都有其独特的历史背景和文化意义。'
+        };
+
+        // Simple keyword matching
+        for (const [keyword, response] of Object.entries(responses)) {
+          if (message.includes(keyword)) {
+            return response;
+          }
+        }
+
+        // Default responses
+        const defaultResponses = [
+          '这是一个很有趣的问题！俄式美食有着丰富的文化内涵，每道菜都有其独特的故事。',
+          '我很乐意帮您了解更多俄式美食！您可以问我关于具体菜品、制作方法或文化背景。',
+          '俄式美食博大精深，从汤品到主食，从甜点到饮品，每一类都有其特色。您想了解哪个方面呢？',
+          '作为您的俄式美食助手，我可以为您介绍传统菜肴、推荐美食、解答烹饪问题。请告诉我您最感兴趣的是什么！'
+        ];
+
+        return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+      }
+
+      // Event listeners
+      chatbotSend.addEventListener('click', sendMessage);
+      chatbotInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+
+      // Close chatbot when clicking outside
+      document.addEventListener('click', (e) => {
+        if (isChatbotOpen && !chatbotWindow.contains(e.target) && !chatbotToggle.contains(e.target)) {
+          isChatbotOpen = false;
+          chatbotWindow.style.display = 'none';
+        }
+      });
+      
+      // Card flip effect - click to flip
+      function setupCardFlipEffect() {
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+          card.addEventListener('click', (e) => {
+            // Don't flip if clicking on detail button
+            if (e.target.classList.contains('detail-btn')) {
+              return;
+            }
+            
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Toggle flip state
+            card.classList.toggle('flipped');
+          });
+        });
+      }
+      
+      // Setup card flip effect
+      setupCardFlipEffect();
+      
+      // Handle detail button clicks
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('detail-btn')) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          if (e.target.dataset.city) {
+            const cityName = e.target.dataset.city;
+            console.log('City detail clicked:', cityName);
+            window.location.href = `city.html?city=${encodeURIComponent(cityName)}`;
+          } else if (e.target.dataset.dish) {
+            const dishName = e.target.dataset.dish;
+            console.log('Dish detail clicked:', dishName);
+            window.location.href = `dish.html?dish=${encodeURIComponent(dishName)}`;
+          }
+        }
+      });
+      
+      // Handle like and favorite button clicks
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('like-btn')) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const btn = e.target;
+          const isLiked = btn.classList.contains('liked');
+          
+          if (isLiked) {
+            btn.classList.remove('liked');
+            btn.textContent = '👍';
+            console.log('Unliked:', btn.dataset.city || btn.dataset.dish);
+          } else {
+            btn.classList.add('liked');
+            btn.textContent = '❤️';
+            console.log('Liked:', btn.dataset.city || btn.dataset.dish);
+          }
+        }
+        
+        if (e.target.classList.contains('favorite-btn')) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const btn = e.target;
+          const isFavorited = btn.classList.contains('favorited');
+          
+          if (isFavorited) {
+            btn.classList.remove('favorited');
+            btn.textContent = '⭐';
+            console.log('Unfavorited:', btn.dataset.city || btn.dataset.dish);
+          } else {
+            btn.classList.add('favorited');
+            btn.textContent = '💛';
+            console.log('Favorited:', btn.dataset.city || btn.dataset.dish);
+          }
+        }
+      });
+
+      // Bubble functionality
+      const bubbleMessages = [
+        "🍲 你知道吗？红菜汤是俄罗斯的国汤，每个家庭都有独特的配方！",
+        "🥟 俄式饺子比中国饺子更大，通常配酸奶油食用，味道绝佳！",
+        "🥞 俄式薄饼(Блины)是传统早餐，可以配果酱、蜂蜜或鱼子酱！",
+        "🍖 俄式烤肉(Шашлык)是节日必备，用各种香料腌制，香气四溢！",
+        "🥗 俄式沙拉(Оливье)是新年必备，土豆、鸡蛋、香肠的完美组合！",
+        "🍞 俄式黑面包营养丰富，是每餐的必备主食！",
+        "🍯 俄式蜂蜜酒(Медовуха)是传统饮品，甜而不腻！",
+        "🧀 俄式奶酪(Сыр)种类繁多，从软质到硬质应有尽有！",
+        "🍰 俄式蛋糕(Торт)层次丰富，是庆祝活动的必备甜点！",
+        "🥛 俄式酸奶(Кефир)是健康饮品，有助于消化！",
+        "🌿 俄式香草茶是冬季暖身的最佳选择！",
+        "🍇 俄式果酱(Варенье)用新鲜水果制作，甜度适中！"
+      ];
+
+      function showBubble() {
+        if (isChatbotOpen) return; // Don't show bubble when chat is open
+        
+        const randomMessage = bubbleMessages[Math.floor(Math.random() * bubbleMessages.length)];
+        bubbleText.textContent = randomMessage;
+        
+        chatbotBubble.classList.remove('hide');
+        chatbotBubble.classList.add('show');
+        
+        // Auto hide after 4-6 seconds
+        const hideDelay = 4000 + Math.random() * 2000;
+        bubbleTimeout = setTimeout(() => {
+          hideBubble();
+        }, hideDelay);
+      }
+
+      function hideBubble() {
+        chatbotBubble.classList.remove('show');
+        chatbotBubble.classList.add('hide');
+        
+        if (bubbleTimeout) {
+          clearTimeout(bubbleTimeout);
+          bubbleTimeout = null;
+        }
+      }
+
+      function startBubbleInterval() {
+        // Show first bubble after 3-5 seconds
+        const firstDelay = 3000 + Math.random() * 2000;
+        setTimeout(() => {
+          showBubble();
+          
+          // Then show bubbles every 15-25 seconds
+          bubbleInterval = setInterval(() => {
+            if (!isChatbotOpen) {
+              showBubble();
+            }
+          }, 15000 + Math.random() * 10000);
+        }, firstDelay);
+      }
+
+      function stopBubbleInterval() {
+        if (bubbleInterval) {
+          clearInterval(bubbleInterval);
+          bubbleInterval = null;
+        }
+        hideBubble();
+      }
+
+      // Start bubble system
+      startBubbleInterval();
+
+      // Hide bubble when hovering over chatbot
+      chatbotToggle.addEventListener('mouseenter', hideBubble);
+      chatbotToggle.addEventListener('mouseleave', () => {
+        if (!isChatbotOpen) {
+          setTimeout(() => showBubble(), 1000);
+        }
+      });
+    </script>
+  </body>
+</html>

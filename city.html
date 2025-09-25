@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title id="pageTitle">城市详情 - 俄式美食探索</title>
+    <meta name="color-scheme" content="light dark">
+    <style>
+      :root {
+        --bg: #f7f8fb;
+        --card: #ffffff;
+        --text: #1a1a1a;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --brand: #2563eb;
+        --brand-2: #3b82f6;
+        --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg); color: var(--text); line-height: 1.6;
+        overflow-x: hidden;
+      }
+
+      /* Header */
+      .header {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 0;
+      }
+      .header-inner {
+        max-width: 1200px; margin: 0 auto; padding: 0 20px;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .back-btn {
+        display: flex; align-items: center; gap: 8px;
+        padding: 8px 16px; border: 1px solid var(--border);
+        border-radius: 8px; background: var(--card); color: var(--text);
+        text-decoration: none; transition: all 0.2s ease;
+        font-size: 14px; font-weight: 500;
+      }
+      .back-btn:hover {
+        background: var(--brand); color: #fff; border-color: var(--brand);
+        transform: translateY(-1px);
+      }
+      .logo { font-size: 20px; font-weight: 700; color: var(--brand); }
+
+      /* Hero Section */
+      .hero {
+        position: relative; min-height: 100vh; display: flex; align-items: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: ""; position: absolute; inset: 0;
+        background: url('') center/cover no-repeat;
+        opacity: 0.3;
+      }
+      .hero-content {
+        position: relative; z-index: 2; max-width: 1200px; margin: 0 auto;
+        padding: 120px 20px 80px; text-align: center; color: #fff;
+      }
+      .hero-title {
+        font-size: 48px; font-weight: 700; margin-bottom: 16px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+      .hero-subtitle {
+        font-size: 20px; opacity: 0.9; margin-bottom: 32px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      }
+      .hero-stats {
+        display: flex; justify-content: center; gap: 32px; margin-top: 40px;
+        flex-wrap: wrap;
+      }
+      .stat-item {
+        text-align: center;
+      }
+      .stat-number {
+        font-size: 32px; font-weight: 700; display: block;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+      .stat-label {
+        font-size: 14px; opacity: 0.8; margin-top: 4px;
+      }
+
+      /* Content Sections */
+      .content {
+        max-width: 1200px; margin: 0 auto; padding: 0 20px;
+      }
+      .section {
+        margin: 60px 0; padding: 40px 0;
+      }
+      .section-title {
+        font-size: 32px; font-weight: 700; margin-bottom: 16px;
+        text-align: center;
+      }
+      .section-subtitle {
+        font-size: 18px; color: var(--muted); text-align: center;
+        margin-bottom: 40px;
+      }
+
+      /* City Info */
+      .city-info {
+        background: var(--card); border-radius: 16px; padding: 40px;
+        box-shadow: var(--shadow); margin-bottom: 40px;
+      }
+      .info-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+        align-items: center;
+      }
+      .info-text h3 {
+        font-size: 24px; margin-bottom: 16px; color: var(--brand);
+      }
+      .info-text p {
+        font-size: 16px; line-height: 1.8; color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .info-image {
+        border-radius: 12px; overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      }
+      .info-image img {
+        width: 100%; height: 300px; object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .info-image:hover img {
+        transform: scale(1.05);
+      }
+
+      /* Attractions */
+      .attractions-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px; margin-top: 32px;
+      }
+      .attraction-card {
+        background: var(--card); border-radius: 12px; overflow: hidden;
+        box-shadow: var(--shadow); transition: transform 0.3s ease;
+      }
+      .attraction-card:hover {
+        transform: translateY(-4px);
+      }
+      .attraction-image {
+        height: 200px; overflow: hidden;
+      }
+      .attraction-image img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .attraction-card:hover .attraction-image img {
+        transform: scale(1.1);
+      }
+      .attraction-content {
+        padding: 20px;
+      }
+      .attraction-title {
+        font-size: 18px; font-weight: 600; margin-bottom: 8px;
+      }
+      .attraction-desc {
+        font-size: 14px; color: var(--muted); line-height: 1.6;
+      }
+
+      /* Food Recommendations */
+      .food-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px; margin-top: 32px;
+      }
+      .food-card {
+        background: var(--card); border-radius: 12px; overflow: hidden;
+        box-shadow: var(--shadow); transition: transform 0.3s ease;
+      }
+      .food-card:hover {
+        transform: translateY(-4px);
+      }
+      .food-image {
+        height: 180px; overflow: hidden;
+      }
+      .food-image img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.3s ease;
+      }
+      .food-card:hover .food-image img {
+        transform: scale(1.1);
+      }
+      .food-content {
+        padding: 20px;
+      }
+      .food-title {
+        font-size: 18px; font-weight: 600; margin-bottom: 8px;
+      }
+      .food-original {
+        font-size: 14px; color: var(--brand); margin-bottom: 8px;
+        font-style: italic;
+      }
+      .food-desc {
+        font-size: 14px; color: var(--muted); line-height: 1.6;
+      }
+
+      /* Mobile Responsive */
+      @media (max-width: 768px) {
+        .hero-title { font-size: 36px; }
+        .hero-subtitle { font-size: 18px; }
+        .hero-stats { gap: 20px; }
+        .stat-number { font-size: 24px; }
+        .info-grid { grid-template-columns: 1fr; gap: 24px; }
+        .city-info { padding: 24px; }
+        .section { margin: 40px 0; padding: 20px 0; }
+        .section-title { font-size: 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-inner">
+        <a href="index.html" class="back-btn">
+          ← 返回首页
+        </a>
+        <div class="logo">РК</div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="heroSection">
+      <div class="hero-content">
+        <h1 class="hero-title" id="cityTitle">城市名称</h1>
+        <p class="hero-subtitle" id="citySubtitle">城市简介</p>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-number" id="dishCount">0</span>
+            <span class="stat-label">道特色美食</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="attractionCount">0</span>
+            <span class="stat-label">个著名景点</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number" id="population">0</span>
+            <span class="stat-label">万人口</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="content">
+      <!-- City Information -->
+      <section class="section">
+        <div class="city-info">
+          <div class="info-grid">
+            <div class="info-text">
+              <h3>城市概况</h3>
+              <p id="cityDescription">城市详细介绍...</p>
+              <p id="cityHistory">历史背景和文化特色...</p>
+            </div>
+            <div class="info-image">
+              <img id="cityMainImage" src="" alt="城市主图">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Attractions -->
+      <section class="section">
+        <h2 class="section-title">著名景点</h2>
+        <p class="section-subtitle">探索这座城市的历史与文化地标</p>
+        <div class="attractions-grid" id="attractionsGrid">
+          <!-- 动态生成景点卡片 -->
+        </div>
+      </section>
+
+      <!-- Food Recommendations -->
+      <section class="section">
+        <h2 class="section-title">特色美食</h2>
+        <p class="section-subtitle">品尝这座城市最地道的俄式美味</p>
+        <div class="food-grid" id="foodGrid">
+          <!-- 动态生成美食卡片 -->
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // City data
+      const cityData = {
+        '莫斯科': {
+          title: '莫斯科',
+          subtitle: '俄罗斯的心脏，千年古都的现代魅力',
+          description: '莫斯科是俄罗斯联邦的首都，也是全国政治、经济、科学、文化和交通中心。这座城市拥有超过800年的历史，见证了俄罗斯从一个小公国发展成为世界大国的历程。',
+          history: '莫斯科始建于1147年，最初只是一个小村庄。经过几个世纪的发展，它成为了俄罗斯的政治中心。克里姆林宫见证了无数历史事件，从沙皇时代到苏联时期，再到现代俄罗斯。',
+          population: 1250,
+          dishCount: 45,
+          attractionCount: 12,
+          mainImage: 'https://images.unsplash.com/photo-1544198365-ccfd2d0f1c03?q=80&w=1200&auto=format&fit=crop',
+          heroImage: 'https://images.unsplash.com/photo-1544198365-ccfd2d0f1c03?q=80&w=1200&auto=format&fit=crop',
+          attractions: [
+            {
+              name: '红场',
+              image: 'https://images.unsplash.com/photo-1544198365-ccfd2d0f1c03?q=80&w=1200&auto=format&fit=crop',
+              description: '莫斯科最著名的广场，见证了俄罗斯历史上许多重要事件。'
+            },
+            {
+              name: '克里姆林宫',
+              image: 'https://images.unsplash.com/photo-1569428034239-4d38cf4aa92b?q=80&w=1200&auto=format&fit=crop',
+              description: '俄罗斯总统的官邸，也是世界文化遗产。'
+            },
+            {
+              name: '圣瓦西里大教堂',
+              image: 'https://images.unsplash.com/photo-1604232124318-1a7a9d7be35a?q=80&w=1200&auto=format&fit=crop',
+              description: '莫斯科最著名的地标建筑，色彩斑斓的洋葱圆顶。'
+            }
+          ],
+          foods: [
+            {
+              name: '红菜汤',
+              original: 'Борщ',
+              image: 'https://images.unsplash.com/photo-1597314875171-9ff9ef1cfe4b?q=80&w=1200&auto=format&fit=crop',
+              description: '莫斯科最著名的汤品，用甜菜根、牛肉制作，营养丰富。'
+            },
+            {
+              name: '俄式饺子',
+              original: 'Пельмени',
+              image: 'https://images.unsplash.com/photo-1563245372-f21724e3856e?q=80&w=1200&auto=format&fit=crop',
+              description: '传统主食，配酸奶油食用，是莫斯科家庭聚餐的必备。'
+            },
+            {
+              name: '俄式薄饼',
+              original: 'Блины',
+              image: 'https://images.unsplash.com/photo-1587303431041-5f0e9d7db114?q=80&w=1200&auto=format&fit=crop',
+              description: '经典早餐，可以配果酱、蜂蜜或鱼子酱食用。'
+            }
+          ]
+        },
+        '圣彼得堡': {
+          title: '圣彼得堡',
+          subtitle: '北方威尼斯，俄罗斯的文化之都',
+          description: '圣彼得堡是俄罗斯第二大城市，也是俄罗斯的文化中心。这座城市由彼得大帝于1703年建立，被誉为"北方威尼斯"，以其美丽的运河和巴洛克建筑而闻名。',
+          history: '圣彼得堡是彼得大帝的杰作，他想要建造一个面向欧洲的窗口。这座城市在1712-1918年间是俄罗斯帝国的首都，见证了俄罗斯的黄金时代。',
+          population: 540,
+          dishCount: 38,
+          attractionCount: 15,
+          mainImage: 'https://images.unsplash.com/photo-1569428034239-4d38cf4aa92b?q=80&w=1200&auto=format&fit=crop',
+          heroImage: 'https://images.unsplash.com/photo-1569428034239-4d38cf4aa92b?q=80&w=1200&auto=format&fit=crop',
+          attractions: [
+            {
+              name: '冬宫',
+              image: 'https://images.unsplash.com/photo-1569428034239-4d38cf4aa92b?q=80&w=1200&auto=format&fit=crop',
+              description: '世界著名的博物馆，收藏着无数艺术珍品。'
+            },
+            {
+              name: '涅瓦大街',
+              image: 'https://images.unsplash.com/photo-1604232124318-1a7a9d7be35a?q=80&w=1200&auto=format&fit=crop',
+              description: '圣彼得堡的主要街道，两旁是精美的建筑。'
+            }
+          ],
+          foods: [
+            {
+              name: '俄式沙拉',
+              original: 'Оливье',
+              image: 'https://images.unsplash.com/photo-1505575972945-2803d6cc56f3?q=80&w=1200&auto=format&fit=crop',
+              description: '新年必备的沙拉，土豆、鸡蛋、香肠的完美组合。'
+            }
+          ]
+        }
+      };
+
+      // Get city from URL parameter
+      function getCityFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get('city') || '莫斯科';
+      }
+
+      // Load city data
+      function loadCityData() {
+        const cityName = getCityFromURL();
+        const city = cityData[cityName];
+        
+        if (!city) {
+          console.error('City not found:', cityName);
+          return;
+        }
+
+        // Update page title
+        document.getElementById('pageTitle').textContent = `${city.title} - 俄式美食探索`;
+        
+        // Update hero section
+        document.getElementById('cityTitle').textContent = city.title;
+        document.getElementById('citySubtitle').textContent = city.subtitle;
+        document.getElementById('dishCount').textContent = city.dishCount;
+        document.getElementById('attractionCount').textContent = city.attractionCount;
+        document.getElementById('population').textContent = city.population;
+        
+        // Update hero background
+        const heroSection = document.getElementById('heroSection');
+        heroSection.style.backgroundImage = `url('${city.heroImage}')`;
+        
+        // Update city info
+        document.getElementById('cityDescription').textContent = city.description;
+        document.getElementById('cityHistory').textContent = city.history;
+        document.getElementById('cityMainImage').src = city.mainImage;
+        document.getElementById('cityMainImage').alt = city.title;
+        
+        // Render attractions
+        renderAttractions(city.attractions);
+        
+        // Render foods
+        renderFoods(city.foods);
+      }
+
+      // Render attractions
+      function renderAttractions(attractions) {
+        const grid = document.getElementById('attractionsGrid');
+        grid.innerHTML = '';
+        
+        attractions.forEach(attraction => {
+          const card = document.createElement('div');
+          card.className = 'attraction-card';
+          card.innerHTML = `
+            <div class="attraction-image">
+              <img src="${attraction.image}" alt="${attraction.name}">
+            </div>
+            <div class="attraction-content">
+              <h3 class="attraction-title">${attraction.name}</h3>
+              <p class="attraction-desc">${attraction.description}</p>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Render foods
+      function renderFoods(foods) {
+        const grid = document.getElementById('foodGrid');
+        grid.innerHTML = '';
+        
+        foods.forEach(food => {
+          const card = document.createElement('div');
+          card.className = 'food-card';
+          card.innerHTML = `
+            <div class="food-image">
+              <img src="${food.image}" alt="${food.name}">
+            </div>
+            <div class="food-content">
+              <h3 class="food-title">${food.name}</h3>
+              <p class="food-original">${food.original}</p>
+              <p class="food-desc">${food.description}</p>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      // Initialize page
+      document.addEventListener('DOMContentLoaded', loadCityData);
+    </script>
+  </body>
+</html>

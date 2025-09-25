@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>照片墙</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #45b7d1;
+            --text: #2c3e50;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --border: #e1e8ed;
+            --shadow: rgba(0,0,0,0.1);
+            --gray: #f8f9fa;
+            --light-gray: #e9ecef;
+            --cork: #d4a574;
+        }
+
+        [data-theme="dark"] {
+            --text: #ecf0f1;
+            --bg: #2c3e50;
+            --card: #34495e;
+            --border: #4a5568;
+            --shadow: rgba(0,0,0,0.3);
+            --gray: #495057;
+            --light-gray: #6c757d;
+            --cork: #8b6f47;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--cork);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 40% 40%, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 50px 50px, 30px 30px, 70px 70px;
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--card);
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Time Display */
+        .time-display {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .time-display:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .time-display .date {
+            color: var(--text);
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .time-display .time {
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 4px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .header-actions:first-child {
+            justify-content: flex-start;
+        }
+
+        .header-actions:last-child {
+            justify-content: flex-end;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text);
+            transition: background 0.2s;
+            z-index: 1001;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--light-gray);
+        }
+
+        /* Photo Wall Container */
+        .photo-wall {
+            padding: 20px;
+            position: relative;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* Chat Bubbles */
+        .chat-bubble {
+            position: absolute;
+            background: var(--card);
+            border-radius: 15px;
+            padding: 8px 12px;
+            max-width: 150px;
+            min-width: 80px;
+            height: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: move;
+            transition: all 0.3s ease;
+            z-index: 3;
+            border: 1px solid var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .chat-bubble:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 5;
+        }
+
+        .chat-bubble.dragging {
+            transition: none;
+            z-index: 10;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+
+        .chat-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 15px;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid var(--primary);
+        }
+
+        .chat-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 17px;
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 4px solid var(--card);
+        }
+
+        .bubble-content {
+            font-size: 12px;
+            line-height: 1.2;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        .bubble-author {
+            font-size: 10px;
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 4px;
+        }
+
+        .bubble-time {
+            font-size: 8px;
+            color: #666;
+            margin-left: 4px;
+        }
+
+        .bubble-actions {
+            display: none;
+        }
+
+        .bubble-action {
+            display: none;
+        }
+
+        /* Hide bubbles toggle */
+        .hide-bubbles .chat-bubble {
+            display: none;
+        }
+
+        /* Floating Chat Input */
+        .floating-chat {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            right: 20px;
+            background: var(--card);
+            border-radius: 25px;
+            padding: 12px 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 100;
+            border: 2px solid var(--primary);
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .chat-input::placeholder {
+            color: #666;
+        }
+
+        .chat-send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-send-btn:hover {
+            background: #e55a5a;
+            transform: scale(1.1);
+        }
+
+        .chat-upload-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chat-upload-btn:hover {
+            background: #3a9bc1;
+            transform: scale(1.1);
+        }
+
+        .photo-item {
+            position: absolute;
+            background: var(--card);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            cursor: move;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            border: 3px solid var(--card);
+            user-select: none;
+            touch-action: none;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+            z-index: 10;
+        }
+
+        .photo-item.dragging {
+            transition: none;
+            z-index: 15;
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+        }
+
+        /* Resize handles */
+        .resize-handle {
+            position: absolute;
+            background: var(--primary);
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+            z-index: 20;
+        }
+
+        .photo-item:hover .resize-handle {
+            opacity: 1;
+        }
+
+        .resize-handle.se {
+            bottom: -6px;
+            right: -6px;
+            cursor: se-resize;
+        }
+
+        .resize-handle.sw {
+            bottom: -6px;
+            left: -6px;
+            cursor: sw-resize;
+        }
+
+        .resize-handle.ne {
+            top: -6px;
+            right: -6px;
+            cursor: ne-resize;
+        }
+
+        .resize-handle.nw {
+            top: -6px;
+            left: -6px;
+            cursor: nw-resize;
+        }
+
+        .resize-handle.e {
+            top: 50%;
+            right: -6px;
+            transform: translateY(-50%);
+            cursor: e-resize;
+        }
+
+        .resize-handle.w {
+            top: 50%;
+            left: -6px;
+            transform: translateY(-50%);
+            cursor: w-resize;
+        }
+
+        .resize-handle.n {
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: n-resize;
+        }
+
+        .resize-handle.s {
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            cursor: s-resize;
+        }
+
+        .photo-item.resizing {
+            transition: none;
+            z-index: 20;
+        }
+
+        .photo-item::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #8b4513;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            z-index: 1;
+        }
+
+        .photo-item::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 16px;
+            background: #d4a574;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .photo-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .photo-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 12px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-item:hover .photo-overlay {
+            transform: translateY(0);
+        }
+
+        .photo-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .photo-author {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .photo-action {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 12px;
+            padding: 4px 8px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .photo-action:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Upload Button */
+        .upload-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: block !important;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: auto;
+            max-height: 70vh;
+            object-fit: contain;
+        }
+
+        .modal-info {
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .modal-author {
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .modal-action.like {
+            background: var(--primary);
+            color: white;
+        }
+
+        .modal-action.share {
+            background: var(--accent);
+            color: white;
+        }
+
+        .modal-action.download {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Upload Modal */
+        .upload-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .upload-modal.show {
+            display: flex;
+        }
+
+        .upload-content {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .upload-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .upload-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .upload-input {
+            padding: 12px;
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .upload-input:hover {
+            border-color: var(--primary);
+        }
+
+        .upload-input input {
+            display: none;
+        }
+
+        .upload-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .upload-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .upload-btn-primary {
+            flex: 1;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .upload-btn-secondary {
+            flex: 1;
+            padding: 12px;
+            background: var(--light-gray);
+            color: var(--text);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+
+        .nav-item:hover {
+            background: var(--light-gray);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item .icon {
+            font-size: 18px;
+        }
+
+        .main-action {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: -8px 0;
+        }
+
+        /* Language Toggle */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .photo-wall {
+                padding: 16px;
+            }
+
+            .upload-btn {
+                bottom: 90px;
+                right: 16px;
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .modal-content {
+                max-width: 95vw;
+                max-height: 95vh;
+            }
+
+            .upload-content {
+                width: 95%;
+                padding: 20px;
+            }
+
+            /* Mobile header adjustments */
+            .header {
+                padding: 12px 16px;
+            }
+
+            .header-title {
+                font-size: 16px;
+            }
+
+            .icon-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            /* Make back button more prominent on mobile */
+            #backBtn {
+                background: var(--primary);
+                color: white;
+                font-weight: bold;
+            }
+
+            #backBtn:hover {
+                background: #e55a5a;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <span class="time">22:52</span>
+        <span class="notification">🔔</span>
+        <div class="status-icons">
+            <span>...</span>
+            <span>📶</span>
+            <span>🔋21</span>
+        </div>
+    </div>
+
+    <!-- Time Display -->
+    <div class="time-display">
+        <div class="date" id="currentDate"></div>
+        <div class="time" id="currentTime"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-actions">
+            <button class="icon-btn" id="backBtn" title="返回">←</button>
+        </div>
+        <div class="header-title" id="pageTitle">照片墙</div>
+        <div class="header-actions">
+            <button class="icon-btn" id="hideBubblesBtn" title="隐藏气泡">💬</button>
+            <button class="icon-btn" id="resetLayoutBtn" title="重置布局">🔄</button>
+            <button class="icon-btn">⋯</button>
+            <button class="icon-btn">🎯</button>
+        </div>
+    </header>
+
+    <!-- Photo Wall -->
+    <div class="photo-wall" id="photoWall">
+        <!-- Photos will be dynamically added here -->
+        <!-- Chat bubbles will be dynamically added here -->
+    </div>
+
+    <!-- Floating Chat Input -->
+    <div class="floating-chat" id="floatingChat">
+        <input type="text" class="chat-input" id="chatInput" placeholder="写下你的祝福...">
+        <button class="chat-upload-btn" id="chatUploadBtn" title="上传照片">📷</button>
+        <button class="chat-send-btn" id="chatSendBtn" title="发送祝福">💬</button>
+    </div>
+
+    <!-- Upload Button -->
+    <button class="upload-btn" id="uploadBtn">📷</button>
+
+    <!-- Photo Modal -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">&times;</button>
+            <img class="modal-image" id="modalImage" src="" alt="">
+            <div class="modal-info">
+                <div class="modal-title" id="modalTitle"></div>
+                <div class="modal-author" id="modalAuthor"></div>
+                <div class="modal-actions">
+                    <button class="modal-action like" id="modalLike">
+                        <span>👍</span>
+                        <span id="modalLikeCount">0</span>
+                    </button>
+                    <button class="modal-action share" id="modalShare">分享</button>
+                    <button class="modal-action download" id="modalDownload">下载</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="upload-modal" id="uploadModal">
+        <div class="upload-content">
+            <div class="upload-title" id="uploadTitle">分享照片</div>
+            <form class="upload-form" id="uploadForm">
+                <div class="upload-input" onclick="document.getElementById('photoInput').click()">
+                    <input type="file" id="photoInput" accept="image/*">
+                    <div id="uploadText">点击选择照片</div>
+                    <img class="upload-preview" id="uploadPreview" src="" alt="">
+                </div>
+                <input type="text" placeholder="照片标题..." id="photoTitle" required>
+                <div class="upload-buttons">
+                    <button type="button" class="upload-btn-secondary" id="cancelUpload">取消</button>
+                    <button type="submit" class="upload-btn-primary" id="submitUpload">上传</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            <span id="navHomeText">首页</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='messages.html'">
+            <span class="icon">💬</span>
+            <span id="navMessagesText">消息</span>
+        </div>
+        <div class="nav-item main-action">
+            <span>➕</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='favorites.html'">
+            <span class="icon">❤️</span>
+            <span id="navFavoritesText">收藏</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='profile.html'">
+            <span class="icon">👤</span>
+            <span id="navProfileText">我的</span>
+        </div>
+    </nav>
+
+    <!-- Language Toggle -->
+    <button class="lang-toggle" id="langToggle">中/EN/РУ</button>
+
+    <script>
+        // Language state
+        let lang = localStorage.getItem('lang') || 'zh';
+
+        // Language translations
+        const translations = {
+            zh: {
+                title: '照片墙',
+                uploadText: '点击选择照片',
+                uploadTitle: '分享照片',
+                photoTitle: '照片标题...',
+                cancel: '取消',
+                upload: '上传',
+                share: '分享',
+                download: '下载',
+                home: '首页',
+                messages: '消息',
+                favorites: '收藏',
+                profile: '我的',
+                chatPlaceholder: '写下你的祝福...',
+                chatUpload: '上传照片',
+                chatSend: '发送祝福',
+                hideBubbles: '隐藏气泡',
+                showBubbles: '显示气泡',
+                resetLayout: '重置布局',
+                back: '返回'
+            },
+            en: {
+                title: 'Photo Wall',
+                uploadText: 'Click to select photo',
+                uploadTitle: 'Share Photo',
+                photoTitle: 'Photo title...',
+                cancel: 'Cancel',
+                upload: 'Upload',
+                share: 'Share',
+                download: 'Download',
+                home: 'Home',
+                messages: 'Messages',
+                favorites: 'Favorites',
+                profile: 'Profile',
+                chatPlaceholder: 'Write your blessing...',
+                chatUpload: 'Upload Photo',
+                chatSend: 'Send Blessing',
+                hideBubbles: 'Hide Bubbles',
+                showBubbles: 'Show Bubbles',
+                resetLayout: 'Reset Layout',
+                back: 'Back'
+            },
+            ru: {
+                title: 'Фотостена',
+                uploadText: 'Нажмите, чтобы выбрать фото',
+                uploadTitle: 'Поделиться фото',
+                photoTitle: 'Название фото...',
+                cancel: 'Отмена',
+                upload: 'Загрузить',
+                share: 'Поделиться',
+                download: 'Скачать',
+                home: 'Главная',
+                messages: 'Сообщения',
+                favorites: 'Избранное',
+                profile: 'Профиль',
+                chatPlaceholder: 'Напишите свое пожелание...',
+                chatUpload: 'Загрузить фото',
+                chatSend: 'Отправить пожелание',
+                hideBubbles: 'Скрыть пузыри',
+                showBubbles: 'Показать пузыри',
+                resetLayout: 'Сбросить макет',
+                back: 'Назад'
+            }
+        };
+
+        // Chat bubbles data
+        let chatBubbles = [
+            {
+                id: 1,
+                content: "祝大家新年快乐！🎉",
+                author: "小明",
+                time: "2小时前",
+                x: 80,
+                y: 50,
+                likes: 5
+            },
+            {
+                id: 2,
+                content: "这张照片太美了！",
+                author: "小红",
+                time: "1小时前",
+                x: 350,
+                y: 120,
+                likes: 3
+            },
+            {
+                id: 3,
+                content: "俄罗斯的美食文化真丰富！",
+                author: "美食家",
+                time: "30分钟前",
+                x: 150,
+                y: 400,
+                likes: 8
+            },
+            {
+                id: 4,
+                content: "希望有机会去俄罗斯旅行！",
+                author: "旅行者",
+                time: "15分钟前",
+                x: 450,
+                y: 350,
+                likes: 12
+            }
+        ];
+
+        // Sample photos data
+        let photos = [
+            {
+                id: 1,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a746e4cc8.jpg',
+                title: '俄罗斯风景1',
+                author: '摄影师',
+                likes: 12,
+                x: 50,
+                y: 80,
+                width: 250,
+                height: 200,
+                rotation: -2
+            },
+            {
+                id: 2,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a747400bf.jpg',
+                title: '俄罗斯风景2',
+                author: '旅行者',
+                likes: 8,
+                x: 350,
+                y: 50,
+                width: 220,
+                height: 250,
+                rotation: 1
+            },
+            {
+                id: 3,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a74754365.jpg',
+                title: '俄罗斯风景3',
+                author: '探险家',
+                likes: 15,
+                x: 80,
+                y: 300,
+                width: 200,
+                height: 160,
+                rotation: -1
+            },
+            {
+                id: 4,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a7470f374.jpg',
+                title: '俄罗斯风景4',
+                author: '摄影师',
+                likes: 20,
+                x: 500,
+                y: 200,
+                width: 280,
+                height: 220,
+                rotation: 2
+            },
+            {
+                id: 5,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a7476a73c.jpg',
+                title: '俄罗斯风景5',
+                author: '旅行者',
+                likes: 6,
+                x: 200,
+                y: 480,
+                width: 180,
+                height: 140,
+                rotation: -3
+            },
+            {
+                id: 6,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a74dd7d0f.jpg',
+                title: '俄罗斯风景6',
+                author: '摄影师',
+                likes: 18,
+                x: 650,
+                y: 100,
+                width: 240,
+                height: 200,
+                rotation: 1.5
+            },
+            {
+                id: 7,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a74e698f4.jpg',
+                title: '俄罗斯风景7',
+                author: '探险家',
+                likes: 14,
+                x: 120,
+                y: 580,
+                width: 210,
+                height: 170,
+                rotation: -2.5
+            },
+            {
+                id: 8,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a74e3ed88.jpg',
+                title: '俄罗斯风景8',
+                author: '旅行者',
+                likes: 22,
+                x: 400,
+                y: 400,
+                width: 250,
+                height: 210,
+                rotation: 0.5
+            },
+            {
+                id: 9,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a74f2793b.jpg',
+                title: '俄罗斯风景9',
+                author: '摄影师',
+                likes: 16,
+                x: 60,
+                y: 200,
+                width: 220,
+                height: 170,
+                rotation: -1.5
+            },
+            {
+                id: 10,
+                src: 'https://youke1.picui.cn/s1/2025/09/26/68d5a74f4c28c.jpg',
+                title: '俄罗斯风景10',
+                author: '探险家',
+                likes: 25,
+                x: 600,
+                y: 350,
+                width: 200,
+                height: 150,
+                rotation: 2.5
+            }
+        ];
+
+        // Apply language
+        function applyLang() {
+            const t = translations[lang];
+            document.title = t.title;
+            document.getElementById('pageTitle').textContent = t.title;
+            document.getElementById('uploadText').textContent = t.uploadText;
+            document.getElementById('uploadTitle').textContent = t.uploadTitle;
+            document.getElementById('photoTitle').placeholder = t.photoTitle;
+            document.getElementById('cancelUpload').textContent = t.cancel;
+            document.getElementById('submitUpload').textContent = t.upload;
+            document.getElementById('modalShare').textContent = t.share;
+            document.getElementById('modalDownload').textContent = t.download;
+            document.getElementById('navHomeText').textContent = t.home;
+            document.getElementById('navMessagesText').textContent = t.messages;
+            document.getElementById('navFavoritesText').textContent = t.favorites;
+            document.getElementById('navProfileText').textContent = t.profile;
+            document.getElementById('chatInput').placeholder = t.chatPlaceholder;
+            document.getElementById('chatUploadBtn').title = t.chatUpload;
+            document.getElementById('chatSendBtn').title = t.chatSend;
+            document.getElementById('hideBubblesBtn').title = t.hideBubbles;
+            document.getElementById('resetLayoutBtn').title = t.resetLayout;
+            document.getElementById('backBtn').title = t.back;
+        }
+
+        // Render chat bubbles
+        function renderChatBubbles() {
+            const photoWall = document.getElementById('photoWall');
+            
+            // Clear existing bubbles
+            document.querySelectorAll('.chat-bubble').forEach(bubble => bubble.remove());
+            
+            chatBubbles.forEach(bubble => {
+                const bubbleElement = document.createElement('div');
+                bubbleElement.className = 'chat-bubble';
+                bubbleElement.style.left = bubble.x + 'px';
+                bubbleElement.style.top = bubble.y + 'px';
+                bubbleElement.dataset.bubbleId = bubble.id;
+
+                bubbleElement.innerHTML = `
+                    <span class="bubble-author">${bubble.author}:</span>
+                    <span class="bubble-content">${bubble.content}</span>
+                `;
+
+                // Add drag functionality
+                addBubbleDragListeners(bubbleElement, bubble);
+                photoWall.appendChild(bubbleElement);
+            });
+        }
+
+        // Add drag functionality to bubble
+        function addBubbleDragListeners(bubbleElement, bubbleData) {
+            let isDragging = false;
+            let dragOffset = { x: 0, y: 0 };
+            let clickStartTime = 0;
+            let clickStartPos = { x: 0, y: 0 };
+
+            // Mouse drag
+            bubbleElement.addEventListener('mousedown', function(e) {
+                if (e.target === bubbleElement) {
+                    isDragging = false;
+                    clickStartTime = Date.now();
+                    clickStartPos = { x: e.clientX, y: e.clientY };
+                    dragOffset.x = e.clientX - bubbleElement.offsetLeft;
+                    dragOffset.y = e.clientY - bubbleElement.offsetTop;
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (clickStartTime > 0) {
+                    const moveDistance = Math.sqrt(
+                        Math.pow(e.clientX - clickStartPos.x, 2) + 
+                        Math.pow(e.clientY - clickStartPos.y, 2)
+                    );
+                    
+                    if (moveDistance > 5) {
+                        isDragging = true;
+                        bubbleElement.classList.add('dragging');
+                        e.preventDefault();
+                        
+                        const x = e.clientX - dragOffset.x;
+                        const y = e.clientY - dragOffset.y;
+                        
+                        // Constrain within viewport
+                        const maxX = window.innerWidth - bubbleElement.offsetWidth;
+                        const maxY = window.innerHeight - bubbleElement.offsetHeight;
+                        
+                        bubbleElement.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+                        bubbleElement.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+                        
+                        // Update bubble data
+                        bubbleData.x = Math.max(0, Math.min(x, maxX));
+                        bubbleData.y = Math.max(0, Math.min(y, maxY));
+                    }
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    bubbleElement.classList.remove('dragging');
+                }
+                clickStartTime = 0;
+            });
+
+            // Touch drag
+            bubbleElement.addEventListener('touchstart', function(e) {
+                if (e.target === bubbleElement) {
+                    isDragging = false;
+                    clickStartTime = Date.now();
+                    const touch = e.touches[0];
+                    clickStartPos = { x: touch.clientX, y: touch.clientY };
+                    dragOffset.x = touch.clientX - bubbleElement.offsetLeft;
+                    dragOffset.y = touch.clientY - bubbleElement.offsetTop;
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('touchmove', function(e) {
+                if (clickStartTime > 0) {
+                    const touch = e.touches[0];
+                    const moveDistance = Math.sqrt(
+                        Math.pow(touch.clientX - clickStartPos.x, 2) + 
+                        Math.pow(touch.clientY - clickStartPos.y, 2)
+                    );
+                    
+                    if (moveDistance > 5) {
+                        isDragging = true;
+                        bubbleElement.classList.add('dragging');
+                        e.preventDefault();
+                        
+                        const x = touch.clientX - dragOffset.x;
+                        const y = touch.clientY - dragOffset.y;
+                        
+                        // Constrain within viewport
+                        const maxX = window.innerWidth - bubbleElement.offsetWidth;
+                        const maxY = window.innerHeight - bubbleElement.offsetHeight;
+                        
+                        bubbleElement.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+                        bubbleElement.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+                        
+                        // Update bubble data
+                        bubbleData.x = Math.max(0, Math.min(x, maxX));
+                        bubbleData.y = Math.max(0, Math.min(y, maxY));
+                    }
+                }
+            });
+
+            document.addEventListener('touchend', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    bubbleElement.classList.remove('dragging');
+                }
+                clickStartTime = 0;
+            });
+        }
+
+        // Render photos
+        function renderPhotos() {
+            const photoWall = document.getElementById('photoWall');
+            
+            // Clear existing photos
+            document.querySelectorAll('.photo-item').forEach(item => item.remove());
+
+            photos.forEach(photo => {
+                const photoElement = document.createElement('div');
+                photoElement.className = 'photo-item';
+                photoElement.style.left = photo.x + 'px';
+                photoElement.style.top = photo.y + 'px';
+                photoElement.style.width = photo.width + 'px';
+                photoElement.style.height = photo.height + 'px';
+                photoElement.style.transform = `rotate(${photo.rotation}deg)`;
+                photoElement.dataset.photoId = photo.id;
+
+                photoElement.innerHTML = `
+                    <img class="photo-image" src="${photo.src}" alt="${photo.title}">
+                    <div class="photo-overlay">
+                        <div class="photo-title">${photo.title}</div>
+                        <div class="photo-author">by ${photo.author}</div>
+                        <div class="photo-actions">
+                            <button class="photo-action">👍 ${photo.likes}</button>
+                            <button class="photo-action">💬</button>
+                            <button class="photo-action">⭐</button>
+                        </div>
+                    </div>
+                    <div class="resize-handle se" data-direction="se"></div>
+                    <div class="resize-handle sw" data-direction="sw"></div>
+                    <div class="resize-handle ne" data-direction="ne"></div>
+                    <div class="resize-handle nw" data-direction="nw"></div>
+                    <div class="resize-handle e" data-direction="e"></div>
+                    <div class="resize-handle w" data-direction="w"></div>
+                    <div class="resize-handle n" data-direction="n"></div>
+                    <div class="resize-handle s" data-direction="s"></div>
+                `;
+
+                // Add drag functionality to photos
+                addPhotoDragListeners(photoElement, photo);
+                // Add resize functionality to photos
+                addPhotoResizeListeners(photoElement, photo);
+                photoElement.addEventListener('click', (e) => {
+                    // Only open modal if not dragging or resizing
+                    if (!photoElement.classList.contains('dragging') && !photoElement.classList.contains('resizing')) {
+                        openPhotoModal(photo);
+                    }
+                });
+                photoWall.appendChild(photoElement);
+            });
+        }
+
+        // Add drag functionality to photos
+        function addPhotoDragListeners(photoElement, photoData) {
+            let isDragging = false;
+            let dragOffset = { x: 0, y: 0 };
+            let clickStartTime = 0;
+            let clickStartPos = { x: 0, y: 0 };
+
+            // Mouse drag
+            photoElement.addEventListener('mousedown', function(e) {
+                if (e.target === photoElement || e.target.closest('.photo-item')) {
+                    isDragging = false;
+                    clickStartTime = Date.now();
+                    clickStartPos = { x: e.clientX, y: e.clientY };
+                    dragOffset.x = e.clientX - photoElement.offsetLeft;
+                    dragOffset.y = e.clientY - photoElement.offsetTop;
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('mousemove', function(e) {
+                if (clickStartTime > 0) {
+                    const moveDistance = Math.sqrt(
+                        Math.pow(e.clientX - clickStartPos.x, 2) + 
+                        Math.pow(e.clientY - clickStartPos.y, 2)
+                    );
+                    
+                    if (moveDistance > 5) {
+                        isDragging = true;
+                        photoElement.classList.add('dragging');
+                        e.preventDefault();
+                        
+                        const x = e.clientX - dragOffset.x;
+                        const y = e.clientY - dragOffset.y;
+                        
+                        // Constrain within viewport
+                        const maxX = window.innerWidth - photoElement.offsetWidth;
+                        const maxY = window.innerHeight - photoElement.offsetHeight;
+                        
+                        photoElement.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+                        photoElement.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+                        
+                        // Update photo data
+                        photoData.x = Math.max(0, Math.min(x, maxX));
+                        photoData.y = Math.max(0, Math.min(y, maxY));
+                        
+                        // Save to localStorage
+                        savePhotosToStorage();
+                    }
+                }
+            });
+
+            document.addEventListener('mouseup', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    photoElement.classList.remove('dragging');
+                }
+                clickStartTime = 0;
+            });
+
+            // Touch drag
+            photoElement.addEventListener('touchstart', function(e) {
+                if (e.target === photoElement || e.target.closest('.photo-item')) {
+                    isDragging = false;
+                    clickStartTime = Date.now();
+                    const touch = e.touches[0];
+                    clickStartPos = { x: touch.clientX, y: touch.clientY };
+                    dragOffset.x = touch.clientX - photoElement.offsetLeft;
+                    dragOffset.y = touch.clientY - photoElement.offsetTop;
+                    e.preventDefault();
+                }
+            });
+
+            document.addEventListener('touchmove', function(e) {
+                if (clickStartTime > 0) {
+                    const touch = e.touches[0];
+                    const moveDistance = Math.sqrt(
+                        Math.pow(touch.clientX - clickStartPos.x, 2) + 
+                        Math.pow(touch.clientY - clickStartPos.y, 2)
+                    );
+                    
+                    if (moveDistance > 5) {
+                        isDragging = true;
+                        photoElement.classList.add('dragging');
+                        e.preventDefault();
+                        
+                        const x = touch.clientX - dragOffset.x;
+                        const y = touch.clientY - dragOffset.y;
+                        
+                        // Constrain within viewport
+                        const maxX = window.innerWidth - photoElement.offsetWidth;
+                        const maxY = window.innerHeight - photoElement.offsetHeight;
+                        
+                        photoElement.style.left = Math.max(0, Math.min(x, maxX)) + 'px';
+                        photoElement.style.top = Math.max(0, Math.min(y, maxY)) + 'px';
+                        
+                        // Update photo data
+                        photoData.x = Math.max(0, Math.min(x, maxX));
+                        photoData.y = Math.max(0, Math.min(y, maxY));
+                        
+                        // Save to localStorage
+                        savePhotosToStorage();
+                    }
+                }
+            });
+
+            document.addEventListener('touchend', function() {
+                if (isDragging) {
+                    isDragging = false;
+                    photoElement.classList.remove('dragging');
+                }
+                clickStartTime = 0;
+            });
+        }
+
+        // Add resize functionality to photos
+        function addPhotoResizeListeners(photoElement, photoData) {
+            const resizeHandles = photoElement.querySelectorAll('.resize-handle');
+            
+            resizeHandles.forEach(handle => {
+                const direction = handle.dataset.direction;
+                
+                // Mouse resize
+                handle.addEventListener('mousedown', function(e) {
+                    e.stopPropagation();
+                    photoElement.classList.add('resizing');
+                    
+                    const startX = e.clientX;
+                    const startY = e.clientY;
+                    const startWidth = photoData.width;
+                    const startHeight = photoData.height;
+                    const startLeft = photoData.x;
+                    const startTop = photoData.y;
+                    
+                    function handleMouseMove(e) {
+                        const deltaX = e.clientX - startX;
+                        const deltaY = e.clientY - startY;
+                        
+                        let newWidth = startWidth;
+                        let newHeight = startHeight;
+                        let newLeft = startLeft;
+                        let newTop = startTop;
+                        
+                        // Calculate new dimensions based on direction
+                        switch(direction) {
+                            case 'se':
+                                newWidth = Math.max(100, startWidth + deltaX);
+                                newHeight = Math.max(80, startHeight + deltaY);
+                                break;
+                            case 'sw':
+                                newWidth = Math.max(100, startWidth - deltaX);
+                                newHeight = Math.max(80, startHeight + deltaY);
+                                newLeft = startLeft + (startWidth - newWidth);
+                                break;
+                            case 'ne':
+                                newWidth = Math.max(100, startWidth + deltaX);
+                                newHeight = Math.max(80, startHeight - deltaY);
+                                newTop = startTop + (startHeight - newHeight);
+                                break;
+                            case 'nw':
+                                newWidth = Math.max(100, startWidth - deltaX);
+                                newHeight = Math.max(80, startHeight - deltaY);
+                                newLeft = startLeft + (startWidth - newWidth);
+                                newTop = startTop + (startHeight - newHeight);
+                                break;
+                            case 'e':
+                                newWidth = Math.max(100, startWidth + deltaX);
+                                break;
+                            case 'w':
+                                newWidth = Math.max(100, startWidth - deltaX);
+                                newLeft = startLeft + (startWidth - newWidth);
+                                break;
+                            case 'n':
+                                newHeight = Math.max(80, startHeight - deltaY);
+                                newTop = startTop + (startHeight - newHeight);
+                                break;
+                            case 's':
+                                newHeight = Math.max(80, startHeight + deltaY);
+                                break;
+                        }
+                        
+                        // Update photo data and element
+                        photoData.width = newWidth;
+                        photoData.height = newHeight;
+                        photoData.x = newLeft;
+                        photoData.y = newTop;
+                        
+                        photoElement.style.width = newWidth + 'px';
+                        photoElement.style.height = newHeight + 'px';
+                        photoElement.style.left = newLeft + 'px';
+                        photoElement.style.top = newTop + 'px';
+                        
+                        // Save to localStorage
+                        savePhotosToStorage();
+                    }
+                    
+                    function handleMouseUp() {
+                        photoElement.classList.remove('resizing');
+                        document.removeEventListener('mousemove', handleMouseMove);
+                        document.removeEventListener('mouseup', handleMouseUp);
+                    }
+                    
+                    document.addEventListener('mousemove', handleMouseMove);
+                    document.addEventListener('mouseup', handleMouseUp);
+                });
+                
+                // Touch resize
+                handle.addEventListener('touchstart', function(e) {
+                    e.stopPropagation();
+                    photoElement.classList.add('resizing');
+                    
+                    const touch = e.touches[0];
+                    const startX = touch.clientX;
+                    const startY = touch.clientY;
+                    const startWidth = photoData.width;
+                    const startHeight = photoData.height;
+                    const startLeft = photoData.x;
+                    const startTop = photoData.y;
+                    
+                    function handleTouchMove(e) {
+                        const touch = e.touches[0];
+                        const deltaX = touch.clientX - startX;
+                        const deltaY = touch.clientY - startY;
+                        
+                        let newWidth = startWidth;
+                        let newHeight = startHeight;
+                        let newLeft = startLeft;
+                        let newTop = startTop;
+                        
+                        // Calculate new dimensions based on direction
+                        switch(direction) {
+                            case 'se':
+                                newWidth = Math.max(100, startWidth + deltaX);
+                                newHeight = Math.max(80, startHeight + deltaY);
+                                break;
+                            case 'sw':
+                                newWidth = Math.max(100, startWidth - deltaX);
+                                newHeight = Math.max(80, startHeight + deltaY);
+                                newLeft = startLeft + (startWidth - newWidth);
+                                break;
+                            case 'ne':
+                                newWidth = Math.max(100, startWidth + deltaX);
+                                newHeight = Math.max(80, startHeight - deltaY);
+                                newTop = startTop + (startHeight - newHeight);
+                                break;
+                            case 'nw':
+                                newWidth = Math.max(100, startWidth - deltaX);
+                                newHeight = Math.max(80, startHeight - deltaY);
+                                newLeft = startLeft + (startWidth - newWidth);
+                                newTop = startTop + (startHeight - newHeight);
+                                break;
+                            case 'e':
+                                newWidth = Math.max(100, startWidth + deltaX);
+                                break;
+                            case 'w':
+                                newWidth = Math.max(100, startWidth - deltaX);
+                                newLeft = startLeft + (startWidth - newWidth);
+                                break;
+                            case 'n':
+                                newHeight = Math.max(80, startHeight - deltaY);
+                                newTop = startTop + (startHeight - newHeight);
+                                break;
+                            case 's':
+                                newHeight = Math.max(80, startHeight + deltaY);
+                                break;
+                        }
+                        
+                        // Update photo data and element
+                        photoData.width = newWidth;
+                        photoData.height = newHeight;
+                        photoData.x = newLeft;
+                        photoData.y = newTop;
+                        
+                        photoElement.style.width = newWidth + 'px';
+                        photoElement.style.height = newHeight + 'px';
+                        photoElement.style.left = newLeft + 'px';
+                        photoElement.style.top = newTop + 'px';
+                        
+                        // Save to localStorage
+                        savePhotosToStorage();
+                    }
+                    
+                    function handleTouchEnd() {
+                        photoElement.classList.remove('resizing');
+                        document.removeEventListener('touchmove', handleTouchMove);
+                        document.removeEventListener('touchend', handleTouchEnd);
+                    }
+                    
+                    document.addEventListener('touchmove', handleTouchMove);
+                    document.addEventListener('touchend', handleTouchEnd);
+                });
+            });
+        }
+
+        // Render all content
+        function renderAll() {
+            renderChatBubbles();
+            renderPhotos();
+        }
+
+        // Open photo modal
+        function openPhotoModal(photo) {
+            const modal = document.getElementById('photoModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalAuthor = document.getElementById('modalAuthor');
+            const modalLikeCount = document.getElementById('modalLikeCount');
+
+            modalImage.src = photo.src;
+            modalTitle.textContent = photo.title;
+            modalAuthor.textContent = `by ${photo.author}`;
+            modalLikeCount.textContent = photo.likes;
+
+            modal.classList.add('show');
+        }
+
+        // Close photo modal
+        function closePhotoModal() {
+            document.getElementById('photoModal').classList.remove('show');
+        }
+
+        // Upload photo
+        function uploadPhoto() {
+            const modal = document.getElementById('uploadModal');
+            modal.classList.add('show');
+        }
+
+        // Close upload modal
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('show');
+            document.getElementById('uploadForm').reset();
+            document.getElementById('uploadPreview').style.display = 'none';
+            document.getElementById('uploadText').style.display = 'block';
+        }
+
+        // Handle photo input
+        function handlePhotoInput(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('uploadPreview').src = e.target.result;
+                    document.getElementById('uploadPreview').style.display = 'block';
+                    document.getElementById('uploadText').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Submit upload
+        function submitUpload(event) {
+            event.preventDefault();
+            const title = document.getElementById('photoTitle').value;
+            const file = document.getElementById('photoInput').files[0];
+            
+            if (!title || !file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newPhoto = {
+                    id: Date.now(),
+                    src: e.target.result,
+                    title: title,
+                    author: '我',
+                    likes: 0,
+                    x: Math.random() * 300 + 50,
+                    y: Math.random() * 200 + 100,
+                    width: 150 + Math.random() * 100,
+                    height: 100 + Math.random() * 80,
+                    rotation: (Math.random() - 0.5) * 10
+                };
+
+                photos.push(newPhoto);
+                savePhotosToStorage();
+                renderAll();
+                closeUploadModal();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Send chat message
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const newBubble = {
+                id: Date.now(),
+                content: message,
+                author: '我',
+                time: '刚刚',
+                x: Math.random() * 400 + 50,
+                y: Math.random() * 300 + 100,
+                likes: 0
+            };
+
+            chatBubbles.push(newBubble);
+            renderAll();
+            input.value = '';
+        }
+
+        // Like bubble
+        function likeBubble(bubbleId) {
+            const bubble = chatBubbles.find(b => b.id === bubbleId);
+            if (bubble) {
+                bubble.likes++;
+                renderAll();
+            }
+        }
+
+        // Reply to bubble
+        function replyBubble(bubbleId) {
+            const bubble = chatBubbles.find(b => b.id === bubbleId);
+            if (bubble) {
+                const input = document.getElementById('chatInput');
+                input.value = `@${bubble.author} `;
+                input.focus();
+            }
+        }
+
+        // Upload photo from chat
+        function uploadPhotoFromChat() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const newPhoto = {
+                            id: Date.now(),
+                            src: e.target.result,
+                            title: '分享的照片',
+                            author: '我',
+                            likes: 0,
+                            x: Math.random() * 400 + 50,
+                            y: Math.random() * 300 + 100,
+                            width: 150 + Math.random() * 100,
+                            height: 100 + Math.random() * 80,
+                            rotation: (Math.random() - 0.5) * 10
+                        };
+
+                        photos.push(newPhoto);
+                        savePhotosToStorage();
+                        renderAll();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Toggle bubbles visibility
+        function toggleBubbles() {
+            const photoWall = document.getElementById('photoWall');
+            const hideBtn = document.getElementById('hideBubblesBtn');
+            const t = translations[lang];
+            
+            if (photoWall.classList.contains('hide-bubbles')) {
+                photoWall.classList.remove('hide-bubbles');
+                hideBtn.textContent = '💬';
+                hideBtn.title = t.hideBubbles;
+            } else {
+                photoWall.classList.add('hide-bubbles');
+                hideBtn.textContent = '💬';
+                hideBtn.title = t.showBubbles;
+            }
+        }
+
+        // Reset photos to default layout
+        function resetPhotosLayout() {
+            if (confirm('确定要重置照片墙布局吗？这将恢复所有照片的默认位置和大小。')) {
+                // Clear saved layout
+                localStorage.removeItem('photoWallPhotos');
+                
+                // Reset to original layout
+                photos.forEach(photo => {
+                    // Reset to default positions and sizes
+                    switch(photo.id) {
+                        case 1:
+                            photo.x = 50; photo.y = 80; photo.width = 250; photo.height = 200;
+                            break;
+                        case 2:
+                            photo.x = 350; photo.y = 50; photo.width = 220; photo.height = 250;
+                            break;
+                        case 3:
+                            photo.x = 80; photo.y = 300; photo.width = 200; photo.height = 160;
+                            break;
+                        case 4:
+                            photo.x = 500; photo.y = 200; photo.width = 280; photo.height = 220;
+                            break;
+                        case 5:
+                            photo.x = 200; photo.y = 480; photo.width = 180; photo.height = 140;
+                            break;
+                        case 6:
+                            photo.x = 650; photo.y = 100; photo.width = 240; photo.height = 200;
+                            break;
+                        case 7:
+                            photo.x = 120; photo.y = 580; photo.width = 210; photo.height = 170;
+                            break;
+                        case 8:
+                            photo.x = 400; photo.y = 400; photo.width = 250; photo.height = 210;
+                            break;
+                        case 9:
+                            photo.x = 60; photo.y = 200; photo.width = 220; photo.height = 170;
+                            break;
+                        case 10:
+                            photo.x = 600; photo.y = 350; photo.width = 200; photo.height = 150;
+                            break;
+                    }
+                });
+                
+                // Save reset layout
+                savePhotosToStorage();
+                // Re-render
+                renderAll();
+            }
+        }
+
+        // Save photos to localStorage
+        function savePhotosToStorage() {
+            localStorage.setItem('photoWallPhotos', JSON.stringify(photos));
+        }
+
+        // Load photos from localStorage
+        function loadPhotosFromStorage() {
+            const savedPhotos = localStorage.getItem('photoWallPhotos');
+            if (savedPhotos) {
+                try {
+                    const parsedPhotos = JSON.parse(savedPhotos);
+                    // Merge saved photos with current photos (in case new photos were added)
+                    photos.forEach((photo, index) => {
+                        const savedPhoto = parsedPhotos.find(p => p.id === photo.id);
+                        if (savedPhoto) {
+                            // Update position and size from saved data
+                            photo.x = savedPhoto.x;
+                            photo.y = savedPhoto.y;
+                            photo.width = savedPhoto.width;
+                            photo.height = savedPhoto.height;
+                        }
+                    });
+                } catch (e) {
+                    console.log('Failed to load saved photos:', e);
+                }
+            }
+        }
+
+        // Update time display
+        function updateTimeDisplay() {
+            const now = new Date();
+            const dateElement = document.getElementById('currentDate');
+            const timeElement = document.getElementById('currentTime');
+            
+            if (dateElement && timeElement) {
+                // Format date
+                const dateOptions = { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    weekday: 'long'
+                };
+                const dateStr = now.toLocaleDateString('zh-CN', dateOptions);
+                dateElement.textContent = dateStr;
+                
+                // Format time
+                const timeStr = now.toLocaleTimeString('zh-CN', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+                timeElement.textContent = timeStr;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize time display
+            updateTimeDisplay();
+            setInterval(updateTimeDisplay, 1000);
+            
+            // Load saved photos first
+            loadPhotosFromStorage();
+            
+            // Apply language
+            applyLang();
+            
+            // Render all content
+            renderAll();
+            
+            // Language toggle
+            document.getElementById('langToggle').addEventListener('click', () => {
+                lang = lang === 'zh' ? 'en' : lang === 'en' ? 'ru' : 'zh';
+                localStorage.setItem('lang', lang);
+                applyLang();
+            });
+            
+            // Upload button
+            document.getElementById('uploadBtn').addEventListener('click', uploadPhoto);
+            
+            // Hide bubbles button
+            document.getElementById('hideBubblesBtn').addEventListener('click', toggleBubbles);
+            
+            // Reset layout button
+            document.getElementById('resetLayoutBtn').addEventListener('click', resetPhotosLayout);
+            
+            // Back button
+            document.getElementById('backBtn').addEventListener('click', function() {
+                // 检查是否有历史记录可以返回
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    // 如果没有历史记录，返回首页
+                    window.location.href = 'index.html';
+                }
+            });
+            
+            // Chat functionality
+            document.getElementById('chatSendBtn').addEventListener('click', sendChatMessage);
+            document.getElementById('chatUploadBtn').addEventListener('click', uploadPhotoFromChat);
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+            
+            // Modal close
+            document.getElementById('modalClose').addEventListener('click', closePhotoModal);
+            document.getElementById('photoModal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('photoModal')) {
+                    closePhotoModal();
+                }
+            });
+            
+            // Upload modal
+            document.getElementById('cancelUpload').addEventListener('click', closeUploadModal);
+            document.getElementById('uploadModal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('uploadModal')) {
+                    closeUploadModal();
+                }
+            });
+            
+            // Photo input
+            document.getElementById('photoInput').addEventListener('change', handlePhotoInput);
+            
+            // Upload form
+            document.getElementById('uploadForm').addEventListener('submit', submitUpload);
+            
+            // Modal actions
+            document.getElementById('modalLike').addEventListener('click', () => {
+                const count = document.getElementById('modalLikeCount');
+                count.textContent = parseInt(count.textContent) + 1;
+            });
+            
+            document.getElementById('modalShare').addEventListener('click', () => {
+                if (navigator.share) {
+                    navigator.share({
+                        title: '分享照片',
+                        text: '看看这张美丽的照片！',
+                        url: window.location.href
+                    });
+                } else {
+                    navigator.clipboard.writeText(window.location.href).then(() => {
+                        alert('链接已复制到剪贴板！');
+                    });
+                }
+            });
+            
+            document.getElementById('modalDownload').addEventListener('click', () => {
+                const link = document.createElement('a');
+                link.href = document.getElementById('modalImage').src;
+                link.download = document.getElementById('modalTitle').textContent;
+                link.click();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动态与干货</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #45b7d1;
+            --text: #2c3e50;
+            --bg: #ffffff;
+            --card: #ffffff;
+            --border: #e1e8ed;
+            --shadow: rgba(0,0,0,0.1);
+            --gray: #f8f9fa;
+            --light-gray: #e9ecef;
+        }
+
+        [data-theme="dark"] {
+            --text: #ecf0f1;
+            --bg: #2c3e50;
+            --card: #34495e;
+            --border: #4a5568;
+            --shadow: rgba(0,0,0,0.3);
+            --gray: #495057;
+            --light-gray: #6c757d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            padding-bottom: 80px;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--bg);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 4px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 300px;
+            margin: 0 16px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--gray);
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: var(--text);
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--light-gray);
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 16px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            background: none;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Content */
+        .content {
+            padding: 16px;
+        }
+
+        .post {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .post-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .post-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .user-avatar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .post-content {
+            color: var(--text);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .post-image {
+            width: 100%;
+            max-width: 200px;
+            height: 120px;
+            background: var(--light-gray);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 24px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--light-gray);
+        }
+
+        .action-btn.liked {
+            color: var(--primary);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 8px 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+
+        .nav-item:hover {
+            background: var(--light-gray);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .nav-item .icon {
+            font-size: 18px;
+        }
+
+        .main-action {
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin: -8px 0;
+            flex-shrink: 0;
+        }
+
+        /* Language Toggle */
+        .lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 12px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                padding: 8px 12px;
+            }
+
+            .search-bar {
+                margin: 0 8px;
+            }
+
+            .content {
+                padding: 12px;
+            }
+
+            .post {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+
+            .nav-tabs {
+                padding: 0 12px;
+            }
+
+            .nav-tab {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .bottom-nav {
+                padding: 12px 0;
+                justify-content: space-between;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .nav-item {
+                min-width: 50px;
+                padding: 4px 8px;
+                flex: 1;
+                max-width: 60px;
+            }
+
+            .nav-item span {
+                font-size: 10px;
+            }
+
+            .nav-item .icon {
+                font-size: 16px;
+            }
+
+            .main-action {
+                width: 45px;
+                height: 45px;
+                font-size: 18px;
+                flex: 0 0 auto;
+                margin: 0 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <span class="time">22:14</span>
+        <span class="notification">🔔</span>
+        <div class="status-icons">
+            <span>...</span>
+            <span>📶</span>
+            <span>🔋30</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">🍽️</div>
+                <span>俄罗斯美食</span>
+            </div>
+        </div>
+        <div class="search-bar">
+            <input type="text" class="search-input" placeholder="搜索帖子或用户" id="searchInput">
+            <span class="search-icon" id="searchIcon">🔍</span>
+        </div>
+        <div class="header-right">
+            <button class="icon-btn">⋯</button>
+            <button class="icon-btn">🎯</button>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="all">全部</button>
+        <button class="nav-tab" data-tab="updates">动态</button>
+        <button class="nav-tab" data-tab="content">干货</button>
+        <button class="icon-btn">☰</button>
+    </div>
+
+    <!-- Content -->
+    <div class="content" id="all-content">
+        <!-- Post 1 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">今天在莫斯科尝试了正宗的红菜汤！</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">美</div>
+                        <span>美食探索者</span>
+                        <span>2小时前·莫斯科</span>
+                        <span style="margin-left: auto;">128浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                终于尝到了传说中的红菜汤！汤色鲜红，味道浓郁，配上酸奶油简直是绝配。在红场附近的一家老餐厅吃的，环境很有历史感。强烈推荐给来莫斯科的朋友们！
+            </div>
+            <div class="post-image">
+                🍲 红菜汤照片
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>3</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>12</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>8</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>25</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 2 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">俄式饺子的制作心得分享</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">厨</div>
+                        <span>厨房小达人</span>
+                        <span>1天前·圣彼得堡</span>
+                        <span style="margin-left: auto;">89浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                在家尝试制作俄式饺子，发现关键在于面皮的厚度和馅料的比例。我用的是牛肉+洋葱的经典搭配，配上黑胡椒和盐调味。煮的时候要加一点盐，这样饺子皮会更劲道。大家有什么其他馅料推荐吗？
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>1</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>15</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>6</span>
+                </button>
+                <button class="action-btn">
+                    <span>👍</span>
+                    <span>18</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 3 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">西伯利亚的俄式烤肉太香了！</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">旅</div>
+                        <span>旅行美食家</span>
+                        <span>3天前·新西伯利亚</span>
+                        <span style="margin-left: auto;">156浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                在西伯利亚体验了正宗的俄式烤肉（Шашлык），用的是羊肉，腌制了6个小时，烤出来的肉质鲜嫩多汁。配菜有俄式沙拉和面包，还有伏特加！整个用餐体验非常棒，推荐大家来西伯利亚一定要试试。
+            </div>
+            <div class="post-image">
+                🥩 俄式烤肉照片
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>5</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>22</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>12</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>31</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 4 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">俄式薄饼配果酱，早餐的完美选择</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">早</div>
+                        <span>早餐爱好者</span>
+                        <span>5天前·喀山</span>
+                        <span style="margin-left: auto;">67浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                今天早上做了俄式薄饼（Блины），配上自制的草莓果酱，味道太棒了！薄饼很薄很软，果酱的甜味和薄饼的香味完美结合。制作过程也不复杂，就是需要一点耐心控制火候。
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>2</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>9</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>4</span>
+                </button>
+                <button class="action-btn">
+                    <span>👍</span>
+                    <span>14</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 5 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">贝加尔湖边的俄式茶文化体验</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">茶</div>
+                        <span>茶文化爱好者</span>
+                        <span>1周前·伊尔库茨克</span>
+                        <span style="margin-left: auto;">203浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                在贝加尔湖边体验了传统的俄式茶文化，用的是俄式茶壶（самовар），配茶点有俄式饼干和果酱。茶香浓郁，配上湖边的美景，简直是人生一大享受。俄式茶文化真的很讲究，从茶具到配茶点都很精致。
+            </div>
+            <div class="post-image">
+                ☕ 俄式茶具照片
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>7</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>28</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>15</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>42</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Updates Content -->
+    <div class="content" id="updates-content" style="display: none;">
+        <!-- Updates posts will be shown here -->
+    </div>
+
+    <!-- Content/Guidelines -->
+    <div class="content" id="content-content" style="display: none;">
+        <!-- Post 1: 红菜汤制作攻略 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">【干货】正宗红菜汤制作攻略</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">厨</div>
+                        <span>俄罗斯美食达人</span>
+                        <span>3天前·莫斯科</span>
+                        <span style="margin-left: auto;">456浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                <strong>红菜汤制作要点：</strong><br>
+                1. 选择新鲜的红菜头，颜色越深越好<br>
+                2. 牛肉要先用冷水焯水去腥<br>
+                3. 红菜头要单独炒制，保持颜色<br>
+                4. 最后加入酸奶油，这是关键！<br><br>
+                <strong>食材清单：</strong><br>
+                • 红菜头 500g<br>
+                • 牛肉 300g<br>
+                • 土豆 2个<br>
+                • 洋葱 1个<br>
+                • 酸奶油 100ml<br>
+                • 盐、胡椒适量
+            </div>
+            <div class="post-image">
+                📋 红菜汤制作步骤图
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>12</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>89</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>23</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>156</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 2: 俄式饺子制作技巧 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">【干货】俄式饺子制作技巧大全</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">技</div>
+                        <span>烹饪技巧师</span>
+                        <span>1周前·圣彼得堡</span>
+                        <span style="margin-left: auto;">623浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                <strong>面皮制作技巧：</strong><br>
+                • 面粉和水的比例是2:1<br>
+                • 面团要揉到光滑不粘手<br>
+                • 醒面时间至少30分钟<br><br>
+                <strong>馅料调制：</strong><br>
+                • 牛肉和猪肉比例3:1<br>
+                • 洋葱要切得很细<br>
+                • 加入黑胡椒和盐调味<br>
+                • 可以加一点伏特加提味<br><br>
+                <strong>包制技巧：</strong><br>
+                • 皮要擀得薄而均匀<br>
+                • 包的时候要捏紧封口<br>
+                • 煮的时候水要开，加盐
+            </div>
+            <div class="post-image">
+                🥟 俄式饺子制作图解
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>18</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>124</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>31</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>203</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 3: 俄式烤肉腌制攻略 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">【干货】俄式烤肉腌制完全攻略</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">烤</div>
+                        <span>烧烤专家</span>
+                        <span>2周前·新西伯利亚</span>
+                        <span style="margin-left: auto;">789浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                <strong>腌制配方（经典版）：</strong><br>
+                • 羊肉 1kg<br>
+                • 洋葱 2个（切丝）<br>
+                • 黑胡椒 2茶匙<br>
+                • 盐 1茶匙<br>
+                • 橄榄油 3汤匙<br>
+                • 柠檬汁 2汤匙<br><br>
+                <strong>腌制步骤：</strong><br>
+                1. 羊肉切块，大小要均匀<br>
+                2. 洋葱丝和调料混合<br>
+                3. 腌制至少4小时，最好过夜<br>
+                4. 烤制前30分钟取出回温<br><br>
+                <strong>烤制技巧：</strong><br>
+                • 炭火要旺，温度要高<br>
+                • 每面烤3-4分钟<br>
+                • 不要频繁翻动<br>
+                • 最后撒盐调味
+            </div>
+            <div class="post-image">
+                🔥 俄式烤肉腌制过程图
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>25</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>167</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>42</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>289</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 4: 俄式薄饼制作指南 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">【干货】俄式薄饼制作指南</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">饼</div>
+                        <span>面点师傅</span>
+                        <span>5天前·喀山</span>
+                        <span style="margin-left: auto;">345浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                <strong>面糊配方：</strong><br>
+                • 面粉 200g<br>
+                • 牛奶 300ml<br>
+                • 鸡蛋 2个<br>
+                • 糖 2汤匙<br>
+                • 盐 1/2茶匙<br>
+                • 黄油 30g（融化）<br><br>
+                <strong>制作步骤：</strong><br>
+                1. 面粉过筛，加入糖和盐<br>
+                2. 鸡蛋打散，加入牛奶<br>
+                3. 慢慢倒入面粉中，搅拌至无颗粒<br>
+                4. 加入融化的黄油<br>
+                5. 静置30分钟<br><br>
+                <strong>煎制技巧：</strong><br>
+                • 平底锅要热，但不要过热<br>
+                • 用小火慢煎<br>
+                • 每面煎1-2分钟<br>
+                • 可以配果酱、蜂蜜或酸奶油
+            </div>
+            <div class="post-image">
+                🥞 俄式薄饼制作过程
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>8</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>67</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>15</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>98</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Post 5: 俄式茶文化指南 -->
+        <div class="post">
+            <div class="post-header">
+                <div>
+                    <div class="post-title">【干货】俄式茶文化完全指南</div>
+                    <div class="post-meta">
+                        <div class="user-avatar">茶</div>
+                        <span>茶文化专家</span>
+                        <span>1周前·伊尔库茨克</span>
+                        <span style="margin-left: auto;">512浏览</span>
+                    </div>
+                </div>
+            </div>
+            <div class="post-content">
+                <strong>俄式茶具选择：</strong><br>
+                • 茶壶（чайник）- 用于泡茶<br>
+                • 茶壶（самовар）- 传统俄式茶壶<br>
+                • 茶碟（блюдце）- 放茶杯用<br>
+                • 茶匙（чайная ложка）- 搅拌用<br><br>
+                <strong>茶叶选择：</strong><br>
+                • 红茶为主，如阿萨姆、锡兰<br>
+                • 可以加柠檬片<br>
+                • 传统会加果酱<br>
+                • 糖块是必备的<br><br>
+                <strong>配茶点：</strong><br>
+                • 俄式饼干（печенье）<br>
+                • 果酱（варенье）<br>
+                • 蜂蜜<br>
+                • 俄式糖果<br><br>
+                <strong>品茶礼仪：</strong><br>
+                • 先倒茶，再加糖<br>
+                • 用茶匙搅拌<br>
+                • 小口品尝<br>
+                • 配茶点一起享用
+            </div>
+            <div class="post-image">
+                ☕ 俄式茶具和配茶点
+            </div>
+            <div class="post-actions">
+                <button class="action-btn">
+                    <span>🔄</span>
+                    <span>15</span>
+                </button>
+                <button class="action-btn">
+                    <span>⭐</span>
+                    <span>89</span>
+                </button>
+                <button class="action-btn">
+                    <span>💬</span>
+                    <span>28</span>
+                </button>
+                <button class="action-btn liked">
+                    <span>👍</span>
+                    <span>134</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='index.html'">
+            <span class="icon">🏠</span>
+            <span>首页</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='messages.html'">
+            <span class="icon">💬</span>
+            <span>消息</span>
+        </div>
+        <div class="nav-item main-action" id="createPostBtn">
+            <span>➕</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='favorites.html'">
+            <span class="icon">❤️</span>
+            <span>收藏</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='profile.html'">
+            <span class="icon">👤</span>
+            <span>我的</span>
+        </div>
+    </nav>
+
+    <!-- Language Toggle -->
+    <button class="lang-toggle" id="langToggle">中/EN/РУ</button>
+
+    <script>
+        // Language state
+        let lang = localStorage.getItem('lang') || 'zh';
+
+        // Language translations
+        const translations = {
+            zh: {
+                title: '动态与干货',
+                search: '搜索帖子或用户',
+                all: '全部',
+                updates: '动态',
+                content: '干货',
+                home: '首页',
+                messages: '消息',
+                favorites: '收藏',
+                profile: '我的',
+                brand: '俄罗斯美食',
+                createPost: '发布动态',
+                postTitle: '动态标题',
+                postContent: '分享你的美食体验...',
+                publish: '发布',
+                cancel: '取消'
+            },
+            en: {
+                title: 'Feed & Content',
+                search: 'Search posts or users',
+                all: 'All',
+                updates: 'Updates',
+                content: 'Content',
+                home: 'Home',
+                messages: 'Messages',
+                favorites: 'Favorites',
+                profile: 'Profile',
+                brand: 'Russian Cuisine',
+                createPost: 'Create Post',
+                postTitle: 'Post Title',
+                postContent: 'Share your food experience...',
+                publish: 'Publish',
+                cancel: 'Cancel'
+            },
+            ru: {
+                title: 'Лента и контент',
+                search: 'Поиск постов или пользователей',
+                all: 'Все',
+                updates: 'Обновления',
+                content: 'Контент',
+                home: 'Главная',
+                messages: 'Сообщения',
+                favorites: 'Избранное',
+                profile: 'Профиль',
+                brand: 'Русская кухня',
+                createPost: 'Создать пост',
+                postTitle: 'Заголовок поста',
+                postContent: 'Поделитесь своим опытом еды...',
+                publish: 'Опубликовать',
+                cancel: 'Отмена'
+            }
+        };
+
+        // Apply language
+        function applyLang() {
+            const t = translations[lang];
+            document.title = t.title;
+            document.getElementById('searchInput').placeholder = t.search;
+            document.querySelector('[data-tab="all"]').textContent = t.all;
+            document.querySelector('[data-tab="updates"]').textContent = t.updates;
+            document.querySelector('[data-tab="content"]').textContent = t.content;
+            
+            // Update brand name
+            document.querySelector('.logo span').textContent = t.brand;
+            
+            // Update bottom navigation
+            const navItems = document.querySelectorAll('.nav-item span:last-child');
+            navItems[0].textContent = t.home;
+            navItems[1].textContent = t.messages;
+            navItems[3].textContent = t.favorites;
+            navItems[4].textContent = t.profile;
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            // Hide all content sections
+            document.getElementById('all-content').style.display = 'none';
+            document.getElementById('updates-content').style.display = 'none';
+            document.getElementById('content-content').style.display = 'none';
+            
+            // Show selected content
+            if (tabName === 'all') {
+                document.getElementById('all-content').style.display = 'block';
+            } else if (tabName === 'updates') {
+                document.getElementById('updates-content').style.display = 'block';
+                // Copy some posts from all-content to updates-content if empty
+                if (document.getElementById('updates-content').children.length === 0) {
+                    const allContent = document.getElementById('all-content');
+                    const updatesContent = document.getElementById('updates-content');
+                    // Copy first 3 posts to updates
+                    for (let i = 0; i < Math.min(3, allContent.children.length); i++) {
+                        updatesContent.appendChild(allContent.children[i].cloneNode(true));
+                    }
+                }
+            } else if (tabName === 'content') {
+                document.getElementById('content-content').style.display = 'block';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Apply language
+            applyLang();
+
+            // Language toggle
+            document.getElementById('langToggle').addEventListener('click', () => {
+                lang = lang === 'zh' ? 'en' : lang === 'en' ? 'ru' : 'zh';
+                localStorage.setItem('lang', lang);
+                applyLang();
+            });
+
+            // Tab switching
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    switchTab(tab.dataset.tab);
+                });
+            });
+
+            // Create post functionality
+            document.getElementById('createPostBtn').addEventListener('click', () => {
+                showCreatePostModal();
+            });
+
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchIcon = document.getElementById('searchIcon');
+            
+            function performFeedSearch() {
+                const query = searchInput.value.trim().toLowerCase();
+                if (!query) return;
+                
+                // Search in all posts
+                const allPosts = document.querySelectorAll('.post');
+                const searchResults = [];
+                
+                allPosts.forEach(post => {
+                    const title = post.querySelector('.post-title').textContent.toLowerCase();
+                    const content = post.querySelector('.post-content').textContent.toLowerCase();
+                    const author = post.querySelector('.post-meta span').textContent.toLowerCase();
+                    
+                    if (title.includes(query) || content.includes(query) || author.includes(query)) {
+                        searchResults.push(post);
+                    }
+                });
+                
+                // Show search results
+                showFeedSearchResults(query, searchResults);
+            }
+            
+            searchIcon.addEventListener('click', performFeedSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performFeedSearch();
+                }
+            });
+
+            // Action buttons with enhanced functionality
+            function bindActionButtons() {
+                document.querySelectorAll('.action-btn').forEach(btn => {
+                    // Remove existing listeners to avoid duplicates
+                    btn.removeEventListener('click', handleActionButtonClick);
+                    btn.addEventListener('click', handleActionButtonClick);
+                });
+            }
+            
+            function handleActionButtonClick(e) {
+                e.preventDefault();
+                const btn = e.currentTarget;
+                const span = btn.querySelector('span:last-child');
+                const currentCount = parseInt(span.textContent);
+                const icon = btn.querySelector('span:first-child');
+                
+                // Handle different action types
+                if (icon.textContent === '👍') {
+                    // Like button
+                    if (btn.classList.contains('liked')) {
+                        btn.classList.remove('liked');
+                        span.textContent = currentCount - 1;
+                    } else {
+                        btn.classList.add('liked');
+                        span.textContent = currentCount + 1;
+                    }
+                } else if (icon.textContent === '⭐') {
+                    // Star/Favorite button
+                    if (btn.classList.contains('starred')) {
+                        btn.classList.remove('starred');
+                        span.textContent = currentCount - 1;
+                        // Remove from collected posts
+                        removeFromCollectedPosts(btn.closest('.post'));
+                    } else {
+                        btn.classList.add('starred');
+                        span.textContent = currentCount + 1;
+                        // Add to collected posts
+                        console.log('Adding post to collected posts...');
+                        addToCollectedPosts(btn.closest('.post'));
+                    }
+                } else if (icon.textContent === '💬') {
+                    // Comment button - show comment modal
+                    showCommentModal(btn.closest('.post'));
+                } else if (icon.textContent === '🔄') {
+                    // Share button
+                    if (navigator.share) {
+                        navigator.share({
+                            title: '俄罗斯美食动态',
+                            text: '分享一个有趣的俄罗斯美食动态',
+                            url: window.location.href
+                        });
+                    } else {
+                        // Fallback for browsers that don't support Web Share API
+                        navigator.clipboard.writeText(window.location.href).then(() => {
+                            alert('链接已复制到剪贴板！');
+                        });
+                    }
+                }
+            }
+            
+            // Initial binding
+            bindActionButtons();
+            
+            // Comment modal functionality
+            function showCommentModal(post) {
+                const postTitle = post.querySelector('.post-title').textContent;
+                const modal = document.createElement('div');
+                modal.className = 'comment-modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>评论：${postTitle}</h3>
+                            <button class="close-btn">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="comment-list">
+                                <div class="comment">
+                                    <div class="comment-avatar">用</div>
+                                    <div class="comment-content">
+                                        <div class="comment-author">用户123</div>
+                                        <div class="comment-text">看起来很好吃！在哪里可以吃到？</div>
+                                        <div class="comment-time">2小时前</div>
+                                    </div>
+                                </div>
+                                <div class="comment">
+                                    <div class="comment-avatar">美</div>
+                                    <div class="comment-content">
+                                        <div class="comment-author">美食家</div>
+                                        <div class="comment-text">我也想去试试，有具体地址吗？</div>
+                                        <div class="comment-time">1小时前</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="comment-input">
+                                <input type="text" placeholder="写下你的评论..." class="comment-text-input">
+                                <button class="comment-send-btn">发送</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Add modal styles
+                const style = document.createElement('style');
+                style.textContent = `
+                    .comment-modal {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0,0,0,0.5);
+                        z-index: 1000;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 20px;
+                    }
+                    .modal-content {
+                        background: var(--card);
+                        border-radius: 12px;
+                        max-width: 500px;
+                        width: 100%;
+                        max-height: 80vh;
+                        overflow: hidden;
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .modal-header {
+                        padding: 16px;
+                        border-bottom: 1px solid var(--border);
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .modal-header h3 {
+                        margin: 0;
+                        font-size: 16px;
+                    }
+                    .close-btn {
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                        color: var(--text);
+                    }
+                    .modal-body {
+                        flex: 1;
+                        overflow-y: auto;
+                        padding: 16px;
+                    }
+                    .comment-list {
+                        margin-bottom: 16px;
+                    }
+                    .comment {
+                        display: flex;
+                        gap: 12px;
+                        margin-bottom: 16px;
+                    }
+                    .comment-avatar {
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 50%;
+                        background: var(--primary);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-size: 14px;
+                        font-weight: bold;
+                    }
+                    .comment-content {
+                        flex: 1;
+                    }
+                    .comment-author {
+                        font-weight: 600;
+                        font-size: 14px;
+                        margin-bottom: 4px;
+                    }
+                    .comment-text {
+                        font-size: 14px;
+                        line-height: 1.4;
+                        margin-bottom: 4px;
+                    }
+                    .comment-time {
+                        font-size: 12px;
+                        color: #666;
+                    }
+                    .comment-input {
+                        display: flex;
+                        gap: 8px;
+                        align-items: center;
+                    }
+                    .comment-text-input {
+                        flex: 1;
+                        padding: 8px 12px;
+                        border: 1px solid var(--border);
+                        border-radius: 20px;
+                        font-size: 14px;
+                    }
+                    .comment-send-btn {
+                        background: var(--primary);
+                        color: white;
+                        border: none;
+                        border-radius: 20px;
+                        padding: 8px 16px;
+                        font-size: 14px;
+                        cursor: pointer;
+                    }
+                `;
+                document.head.appendChild(style);
+                document.body.appendChild(modal);
+                
+                // Close modal functionality
+                modal.querySelector('.close-btn').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    document.head.removeChild(style);
+                });
+                
+                // Send comment functionality
+                modal.querySelector('.comment-send-btn').addEventListener('click', () => {
+                    const input = modal.querySelector('.comment-text-input');
+                    const commentText = input.value.trim();
+                    if (commentText) {
+                        // Add new comment to the list
+                        const commentList = modal.querySelector('.comment-list');
+                        const newComment = document.createElement('div');
+                        newComment.className = 'comment';
+                        newComment.innerHTML = `
+                            <div class="comment-avatar">我</div>
+                            <div class="comment-content">
+                                <div class="comment-author">我</div>
+                                <div class="comment-text">${commentText}</div>
+                                <div class="comment-time">刚刚</div>
+                            </div>
+                        `;
+                        commentList.appendChild(newComment);
+                        input.value = '';
+                        
+                        // Update comment count
+                        const commentBtn = post.querySelector('.action-btn:nth-child(3) span:last-child');
+                        const currentCount = parseInt(commentBtn.textContent);
+                        commentBtn.textContent = currentCount + 1;
+                    }
+                });
+                
+                // Send comment on Enter key
+                modal.querySelector('.comment-text-input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        modal.querySelector('.comment-send-btn').click();
+                    }
+                });
+            }
+            
+            // Create post modal functionality
+            function showCreatePostModal() {
+                const t = translations[lang];
+                const modal = document.createElement('div');
+                modal.className = 'create-post-modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>${t.createPost}</h3>
+                            <button class="close-btn">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="post-form">
+                                <div class="form-group">
+                                    <input type="text" class="post-title-input" placeholder="${t.postTitle}" maxlength="50">
+                                    <div class="char-count">0/50</div>
+                                </div>
+                                <div class="form-group">
+                                    <textarea class="post-content-input" placeholder="${t.postContent}" maxlength="500"></textarea>
+                                    <div class="char-count">0/500</div>
+                                </div>
+                                <div class="form-group">
+                                    <div class="image-upload">
+                                        <button class="upload-btn">📷 添加图片</button>
+                                        <div class="image-preview"></div>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button class="cancel-btn">${t.cancel}</button>
+                                    <button class="publish-btn">${t.publish}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Add modal styles
+                const style = document.createElement('style');
+                style.textContent = `
+                    .create-post-modal {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0,0,0,0.5);
+                        z-index: 1000;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 20px;
+                    }
+                    .modal-content {
+                        background: var(--card);
+                        border-radius: 12px;
+                        max-width: 500px;
+                        width: 100%;
+                        max-height: 80vh;
+                        overflow: hidden;
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .modal-header {
+                        padding: 16px;
+                        border-bottom: 1px solid var(--border);
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .modal-header h3 {
+                        margin: 0;
+                        font-size: 18px;
+                    }
+                    .close-btn {
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                        color: var(--text);
+                    }
+                    .modal-body {
+                        flex: 1;
+                        overflow-y: auto;
+                        padding: 16px;
+                    }
+                    .post-form {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 16px;
+                    }
+                    .form-group {
+                        position: relative;
+                    }
+                    .post-title-input {
+                        width: 100%;
+                        padding: 12px;
+                        border: 1px solid var(--border);
+                        border-radius: 8px;
+                        font-size: 16px;
+                        font-weight: 600;
+                    }
+                    .post-content-input {
+                        width: 100%;
+                        padding: 12px;
+                        border: 1px solid var(--border);
+                        border-radius: 8px;
+                        font-size: 14px;
+                        min-height: 120px;
+                        resize: vertical;
+                        font-family: inherit;
+                    }
+                    .char-count {
+                        position: absolute;
+                        bottom: 8px;
+                        right: 12px;
+                        font-size: 12px;
+                        color: #666;
+                    }
+                    .image-upload {
+                        border: 2px dashed var(--border);
+                        border-radius: 8px;
+                        padding: 20px;
+                        text-align: center;
+                        cursor: pointer;
+                        transition: border-color 0.2s;
+                    }
+                    .image-upload:hover {
+                        border-color: var(--primary);
+                    }
+                    .upload-btn {
+                        background: none;
+                        border: none;
+                        font-size: 16px;
+                        cursor: pointer;
+                        color: var(--text);
+                    }
+                    .image-preview {
+                        margin-top: 12px;
+                        display: none;
+                    }
+                    .image-preview img {
+                        max-width: 100%;
+                        max-height: 200px;
+                        border-radius: 8px;
+                    }
+                    .form-actions {
+                        display: flex;
+                        gap: 12px;
+                        justify-content: flex-end;
+                        margin-top: 20px;
+                    }
+                    .cancel-btn, .publish-btn {
+                        padding: 10px 20px;
+                        border: none;
+                        border-radius: 20px;
+                        font-size: 14px;
+                        cursor: pointer;
+                        transition: all 0.2s;
+                    }
+                    .cancel-btn {
+                        background: var(--light-gray);
+                        color: var(--text);
+                    }
+                    .publish-btn {
+                        background: var(--primary);
+                        color: white;
+                    }
+                    .publish-btn:hover {
+                        background: #e55a5a;
+                    }
+                    .publish-btn:disabled {
+                        background: #ccc;
+                        cursor: not-allowed;
+                    }
+                `;
+                document.head.appendChild(style);
+                document.body.appendChild(modal);
+                
+                // Close modal functionality
+                modal.querySelector('.close-btn').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    document.head.removeChild(style);
+                });
+                
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        document.body.removeChild(modal);
+                        document.head.removeChild(style);
+                    }
+                });
+                
+                // Character count functionality
+                const titleInput = modal.querySelector('.post-title-input');
+                const contentInput = modal.querySelector('.post-content-input');
+                const titleCount = modal.querySelector('.form-group:first-child .char-count');
+                const contentCount = modal.querySelector('.form-group:nth-child(2) .char-count');
+                
+                titleInput.addEventListener('input', () => {
+                    titleCount.textContent = `${titleInput.value.length}/50`;
+                });
+                
+                contentInput.addEventListener('input', () => {
+                    contentCount.textContent = `${contentInput.value.length}/500`;
+                });
+                
+                // Image upload functionality
+                const uploadBtn = modal.querySelector('.upload-btn');
+                const imagePreview = modal.querySelector('.image-preview');
+                
+                uploadBtn.addEventListener('click', () => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = (e) => {
+                        const file = e.target.files[0];
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                imagePreview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                                imagePreview.style.display = 'block';
+                            };
+                            reader.readAsDataURL(file);
+                        }
+                    };
+                    input.click();
+                });
+                
+                // Publish functionality
+                const publishBtn = modal.querySelector('.publish-btn');
+                const cancelBtn = modal.querySelector('.cancel-btn');
+                
+                publishBtn.addEventListener('click', () => {
+                    const title = titleInput.value.trim();
+                    const content = contentInput.value.trim();
+                    
+                    if (!title || !content) {
+                        alert('请填写标题和内容！');
+                        return;
+                    }
+                    
+                    // Create new post
+                    createNewPost(title, content, imagePreview.querySelector('img')?.src);
+                    
+                    // Close modal
+                    document.body.removeChild(modal);
+                    document.head.removeChild(style);
+                });
+                
+                cancelBtn.addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    document.head.removeChild(style);
+                });
+                
+                // Update publish button state
+                function updatePublishButton() {
+                    const title = titleInput.value.trim();
+                    const content = contentInput.value.trim();
+                    publishBtn.disabled = !title || !content;
+                }
+                
+                titleInput.addEventListener('input', updatePublishButton);
+                contentInput.addEventListener('input', updatePublishButton);
+                updatePublishButton();
+            }
+            
+            // Create new post function
+            function createNewPost(title, content, imageSrc = null) {
+                const contentContainer = document.querySelector('.content');
+                const newPost = document.createElement('div');
+                newPost.className = 'post';
+                newPost.innerHTML = `
+                    <div class="post-header">
+                        <div>
+                            <div class="post-title">${title}</div>
+                            <div class="post-meta">
+                                <div class="user-avatar">我</div>
+                                <span>我</span>
+                                <span>刚刚·本地</span>
+                                <span style="margin-left: auto;">1浏览</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        ${content}
+                    </div>
+                    ${imageSrc ? `<div class="post-image">
+                        <img src="${imageSrc}" alt="用户上传的图片" style="max-width: 100%; border-radius: 8px;">
+                    </div>` : ''}
+                    <div class="post-actions">
+                        <button class="action-btn">
+                            <span>🔄</span>
+                            <span>0</span>
+                        </button>
+                        <button class="action-btn">
+                            <span>⭐</span>
+                            <span>0</span>
+                        </button>
+                        <button class="action-btn">
+                            <span>💬</span>
+                            <span>0</span>
+                        </button>
+                        <button class="action-btn">
+                            <span>👍</span>
+                            <span>0</span>
+                        </button>
+                    </div>
+                `;
+                
+                // Insert at the top
+                contentContainer.insertBefore(newPost, contentContainer.firstChild);
+                
+                // Rebind action buttons for all posts including the new one
+                bindActionButtons();
+                
+                // Scroll to top to show new post
+                newPost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            // Add to collected posts
+            function addToCollectedPosts(postElement) {
+                const title = postElement.querySelector('.post-title').textContent;
+                const content = postElement.querySelector('.post-content').textContent;
+                const meta = postElement.querySelector('.post-meta');
+                const avatar = meta.querySelector('.user-avatar').textContent;
+                const author = meta.querySelectorAll('span')[0].textContent;
+                const time = meta.querySelectorAll('span')[1].textContent;
+                const views = meta.querySelectorAll('span')[2].textContent.replace('浏览', '');
+                const image = postElement.querySelector('.post-image')?.textContent || '';
+                
+                // Get current tab to determine type
+                const currentTab = document.querySelector('.nav-tab.active').dataset.tab;
+                const postType = currentTab === 'content' ? 'goodies' : 'activity';
+                
+                const postData = {
+                    id: Date.now(),
+                    type: postType,
+                    title: title,
+                    content: content,
+                    avatar: avatar,
+                    author: author,
+                    time: time,
+                    views: views,
+                    image: image,
+                    shares: 0,
+                    stars: 1,
+                    comments: 0,
+                    likes: 0,
+                    liked: false,
+                    timestamp: Date.now()
+                };
+                
+                // Get existing collected posts
+                const collectedPosts = JSON.parse(localStorage.getItem('collectedPosts') || '[]');
+                
+                // Check if already exists
+                const exists = collectedPosts.some(post => post.title === title && post.type === postType);
+                console.log(`Post "${title}" (type: ${postType}) exists: ${exists}`);
+                if (!exists) {
+                    collectedPosts.push(postData);
+                    localStorage.setItem('collectedPosts', JSON.stringify(collectedPosts));
+                    console.log('Post added to localStorage:', postData);
+                    console.log('Updated collectedPosts:', collectedPosts);
+                } else {
+                    console.log('Post already exists, not adding again');
+                }
+            }
+            
+            // Remove from collected posts
+            function removeFromCollectedPosts(postElement) {
+                const title = postElement.querySelector('.post-title').textContent;
+                const currentTab = document.querySelector('.nav-tab.active').dataset.tab;
+                const postType = currentTab === 'content' ? 'goodies' : 'activity';
+                
+                // Get existing collected posts
+                const collectedPosts = JSON.parse(localStorage.getItem('collectedPosts') || '[]');
+                
+                // Remove the post
+                const filteredPosts = collectedPosts.filter(post => !(post.title === title && post.type === postType));
+                localStorage.setItem('collectedPosts', JSON.stringify(filteredPosts));
+            }
+            
+            // Show feed search results
+            function showFeedSearchResults(query, results) {
+                // Create search results modal
+                const modal = document.createElement('div');
+                modal.className = 'feed-search-modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>搜索结果: "${query}"</h3>
+                            <button class="close-btn">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="search-stats">
+                                找到 ${results.length} 个相关帖子
+                            </div>
+                            <div class="search-results-container">
+                                ${results.length > 0 ? results.map(post => post.outerHTML).join('') : '<div class="no-results">没有找到相关帖子</div>'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Add modal styles
+                const style = document.createElement('style');
+                style.textContent = `
+                    .feed-search-modal {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        background: rgba(0,0,0,0.5);
+                        z-index: 1000;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 20px;
+                    }
+                    .modal-content {
+                        background: var(--card);
+                        border-radius: 12px;
+                        max-width: 600px;
+                        width: 100%;
+                        max-height: 80vh;
+                        overflow: hidden;
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    .modal-header {
+                        padding: 16px;
+                        border-bottom: 1px solid var(--border);
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                    }
+                    .modal-header h3 {
+                        margin: 0;
+                        font-size: 18px;
+                    }
+                    .close-btn {
+                        background: none;
+                        border: none;
+                        font-size: 24px;
+                        cursor: pointer;
+                        color: var(--text);
+                    }
+                    .modal-body {
+                        flex: 1;
+                        overflow-y: auto;
+                        padding: 16px;
+                    }
+                    .search-stats {
+                        font-size: 14px;
+                        color: #666;
+                        margin-bottom: 16px;
+                        text-align: center;
+                    }
+                    .search-results-container {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 16px;
+                    }
+                    .search-results-container .post {
+                        margin-bottom: 0;
+                    }
+                    .no-results {
+                        text-align: center;
+                        padding: 40px;
+                        color: #666;
+                        font-size: 16px;
+                    }
+                `;
+                document.head.appendChild(style);
+                document.body.appendChild(modal);
+                
+                // Close modal functionality
+                modal.querySelector('.close-btn').addEventListener('click', () => {
+                    document.body.removeChild(modal);
+                    document.head.removeChild(style);
+                });
+                
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        document.body.removeChild(modal);
+                        document.head.removeChild(style);
+                    }
+                });
+                
+                // Add event listeners to search result posts
+                modal.querySelectorAll('.action-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const span = btn.querySelector('span:last-child');
+                        const currentCount = parseInt(span.textContent);
+                        const icon = btn.querySelector('span:first-child');
+                        
+                        if (icon.textContent === '👍') {
+                            if (btn.classList.contains('liked')) {
+                                btn.classList.remove('liked');
+                                span.textContent = currentCount - 1;
+                            } else {
+                                btn.classList.add('liked');
+                                span.textContent = currentCount + 1;
+                            }
+                        } else if (icon.textContent === '⭐') {
+                            if (btn.classList.contains('starred')) {
+                                btn.classList.remove('starred');
+                                span.textContent = currentCount - 1;
+                                // Remove from collected posts
+                                removeFromCollectedPosts(btn.closest('.post'));
+                            } else {
+                                btn.classList.add('starred');
+                                span.textContent = currentCount + 1;
+                                // Add to collected posts
+                                addToCollectedPosts(btn.closest('.post'));
+                            }
+                        } else if (icon.textContent === '💬') {
+                            // Comment button - show comment modal
+                            showCommentModal(btn.closest('.post'));
+                        } else if (icon.textContent === '🔄') {
+                            // Share button
+                            if (navigator.share) {
+                                navigator.share({
+                                    title: '俄罗斯美食动态',
+                                    text: '分享一个有趣的俄罗斯美食动态',
+                                    url: window.location.href
+                                });
+                            } else {
+                                navigator.clipboard.writeText(window.location.href).then(() => {
+                                    alert('链接已复制到剪贴板！');
+                                });
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>
